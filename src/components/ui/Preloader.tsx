@@ -11,123 +11,96 @@ interface SignatureStroke {
   duration: number;
   ease: string;
   delayBefore?: number;
-  fadeDelay?: number;
   strokeWidth?: number;
 }
 
 /**
- * Calligraphic cursive SVG stroke paths for "Sailesh",
- * ordered in authentic pen-writing sequence:
- * 1. Capital 'S' flourish
- * 2. Lowercase 'a' bowl + downstroke connector
- * 3. Lowercase 'i' body + connector
- * 4. Tall looped 'l'
- * 5. Lowercase 'e' loop
- * 6. Lowercase 's' cursive curve
- * 7. Tall looped 'h' + trailing signature flourish
- * 8. Lowercase 'i' tittle (dot)
- * 9. Subtle underline accent
+ * Slanted, expressive autograph signature SVG paths for "Sailesh",
+ * modeled directly after the Appzvile reference proportions,
+ * tall capital flourish, tight slanted x-height letters, and bold pen weight.
+ *
+ * ViewBox: "0 0 620 260"
  */
 const SIGNATURE_STROKES: SignatureStroke[] = [
   {
+    // Tall dramatic slanted capital 'S' with sweeping bottom loop & cross-stroke
     id: 'stroke-S',
     label: 'S',
-    d: 'M 152 108 C 166 78, 144 52, 114 62 C 82 72, 76 112, 114 140 C 154 168, 160 218, 110 228 C 72 235, 48 214, 58 188 C 66 168, 96 176, 148 198',
-    duration: 0.48,
+    d: 'M 218 56 C 234 26, 198 18, 168 48 C 134 82, 140 124, 174 156 C 206 186, 188 228, 134 234 C 92 238, 72 214, 94 190 C 118 164, 178 160, 232 162',
+    duration: 0.52,
     ease: 'power2.inOut',
     delayBefore: 0,
-    fadeDelay: 0.12,
-    strokeWidth: 3.8,
+    strokeWidth: 4.8,
   },
   {
-    id: 'stroke-a-bowl',
-    label: 'a-bowl',
-    d: 'M 206 164 C 190 144, 158 152, 152 180 C 146 206, 174 218, 196 192 C 204 182, 206 168, 206 160',
-    duration: 0.28,
+    // Slanted cursive 'a' bowl + stem
+    id: 'stroke-a',
+    label: 'a',
+    d: 'M 258 140 C 242 132, 218 148, 214 168 C 210 186, 230 188, 252 164 C 260 154, 264 142, 256 158 C 248 174, 250 184, 266 178 C 278 174, 290 160, 302 142',
+    duration: 0.36,
     ease: 'power1.inOut',
-    delayBefore: -0.04,
-    fadeDelay: 0.1,
-    strokeWidth: 3.6,
+    delayBefore: -0.03,
+    strokeWidth: 4.5,
   },
   {
-    id: 'stroke-a-stem',
-    label: 'a-stem',
-    d: 'M 206 160 C 204 182, 202 204, 214 208 C 226 212, 240 196, 250 162',
-    duration: 0.2,
-    ease: 'power1.out',
-    delayBefore: -0.02,
-    fadeDelay: 0.1,
-    strokeWidth: 3.6,
-  },
-  {
-    id: 'stroke-i-stem',
-    label: 'i-stem',
-    d: 'M 250 162 C 246 184, 246 206, 258 208 C 272 210, 290 188, 304 156',
-    duration: 0.2,
+    // Slanted 'i' downstroke + connector to 'l'
+    id: 'stroke-i',
+    label: 'i',
+    d: 'M 302 142 C 296 160, 294 178, 306 178 C 318 178, 336 158, 354 130',
+    duration: 0.22,
     ease: 'power1.inOut',
     delayBefore: -0.02,
-    fadeDelay: 0.1,
-    strokeWidth: 3.6,
+    strokeWidth: 4.5,
   },
   {
+    // Tall slanted 'l' loop
     id: 'stroke-l',
     label: 'l',
-    d: 'M 304 156 C 324 114, 344 58, 326 48 C 308 38, 292 98, 296 166 C 298 198, 310 212, 328 206 C 344 200, 356 188, 366 178',
-    duration: 0.38,
+    d: 'M 354 130 C 378 92, 408 42, 396 36 C 384 30, 356 88, 344 156 C 340 174, 348 182, 364 176 C 376 172, 388 162, 398 154',
+    duration: 0.4,
     ease: 'power2.inOut',
-    delayBefore: -0.03,
-    fadeDelay: 0.1,
-    strokeWidth: 3.7,
+    delayBefore: -0.02,
+    strokeWidth: 4.5,
   },
   {
+    // Compact slanted 'e' loop
     id: 'stroke-e',
     label: 'e',
-    d: 'M 366 178 C 384 176, 404 162, 396 148 C 388 134, 362 146, 358 176 C 354 202, 376 214, 400 202 C 414 195, 424 182, 434 164',
+    d: 'M 398 154 C 414 150, 430 138, 422 128 C 414 118, 392 134, 388 158 C 384 176, 402 182, 422 172 C 434 166, 446 154, 456 142',
     duration: 0.3,
     ease: 'power1.inOut',
-    delayBefore: -0.03,
-    fadeDelay: 0.1,
-    strokeWidth: 3.6,
+    delayBefore: -0.02,
+    strokeWidth: 4.4,
   },
   {
+    // Cursive slanted 's' matching the 's' in Appzvile reference
     id: 'stroke-s',
     label: 's',
-    d: 'M 434 164 C 444 148, 456 144, 464 156 C 474 170, 482 194, 456 208 C 436 216, 424 204, 442 194 C 462 184, 482 170, 496 148',
+    d: 'M 456 142 C 468 128, 478 126, 482 138 C 488 152, 490 172, 468 180 C 452 186, 446 174, 462 166 C 478 158, 496 146, 512 124',
     duration: 0.32,
     ease: 'power1.inOut',
-    delayBefore: -0.03,
-    fadeDelay: 0.1,
-    strokeWidth: 3.6,
+    delayBefore: -0.02,
+    strokeWidth: 4.4,
   },
   {
+    // Tall slanted 'h' ascender loop + arch + sweeping horizontal tail (exact match to reference 'h')
     id: 'stroke-h',
     label: 'h',
-    d: 'M 496 148 C 516 106, 536 48, 518 40 C 500 32, 484 102, 482 210 C 482 194, 502 154, 524 156 C 542 158, 534 198, 550 204 C 572 212, 624 190, 684 164',
-    duration: 0.52,
+    d: 'M 512 124 C 538 86, 570 36, 558 30 C 546 24, 516 88, 496 176 C 504 158, 526 134, 540 138 C 552 142, 538 170, 554 174 C 572 178, 606 168, 636 160',
+    duration: 0.54,
     ease: 'power2.out',
-    delayBefore: -0.03,
-    fadeDelay: 0.12,
-    strokeWidth: 3.7,
+    delayBefore: -0.02,
+    strokeWidth: 4.5,
   },
   {
+    // Crisp slanted 'i' tittle (dot)
     id: 'stroke-i-dot',
     label: 'i-dot',
-    d: 'M 256 124 C 258 121, 263 120, 265 123',
-    duration: 0.1,
+    d: 'M 314 108 L 320 103',
+    duration: 0.08,
     ease: 'power2.out',
-    delayBefore: 0.03,
-    fadeDelay: 0.08,
-    strokeWidth: 5.4,
-  },
-  {
-    id: 'stroke-underline',
-    label: 'underline',
-    d: 'M 118 248 C 256 232, 454 220, 656 206 C 674 205, 646 216, 612 224',
-    duration: 0.38,
-    ease: 'power3.out',
     delayBefore: 0.02,
-    fadeDelay: 0.1,
-    strokeWidth: 2.8,
+    strokeWidth: 5.2,
   },
 ];
 
@@ -153,7 +126,6 @@ export function Preloader({ onComplete }: PreloaderProps = {}) {
   const overlayRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const strokeRefs = useRef<(SVGPathElement | null)[]>([]);
-  const penTipRef = useRef<SVGCircleElement>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -221,14 +193,10 @@ export function Preloader({ onComplete }: PreloaderProps = {}) {
         gsap.set(path, {
           strokeDasharray: length,
           strokeDashoffset: length,
-          stroke: '#F4F4F4',
+          stroke: '#FFFFFF',
           opacity: 0,
         });
       });
-
-      if (penTipRef.current) {
-        gsap.set(penTipRef.current, { opacity: 0, scale: 0.6 });
-      }
 
       const tl = gsap.timeline({
         defaults: { overwrite: 'auto' },
@@ -240,27 +208,12 @@ export function Preloader({ onComplete }: PreloaderProps = {}) {
         },
       });
 
-      // Subtle initial entrance of the signature canvas
-      if (svgRef.current) {
-        gsap.set(svgRef.current, { scale: 0.97, opacity: 1 });
-        tl.to(
-          svgRef.current,
-          {
-            scale: 1,
-            duration: 2.2,
-            ease: 'power1.out',
-          },
-          0
-        );
-      }
-
-      let cursorTime = 0.12;
+      let cursorTime = 0.15;
 
       SIGNATURE_STROKES.forEach((strokeConfig, index) => {
         const path = paths[index];
         if (!path) return;
 
-        const length = path.getTotalLength();
         const startTime = Math.max(
           0,
           cursorTime + (strokeConfig.delayBefore ?? 0)
@@ -276,74 +229,22 @@ export function Preloader({ onComplete }: PreloaderProps = {}) {
         );
 
         // Progressive handwriting draw animation via stroke-dashoffset
+        // over the subtle translucent base signature track (exactly like reference screenshot)
         tl.to(
           path,
           {
             strokeDashoffset: 0,
             duration: strokeConfig.duration,
             ease: strokeConfig.ease,
-            onUpdate: function () {
-              if (!penTipRef.current) return;
-              const progress = this.progress();
-              const currentLength = progress * length;
-              try {
-                const pt = path.getPointAtLength(currentLength);
-                gsap.set(penTipRef.current, {
-                  attr: { cx: pt.x, cy: pt.y },
-                  opacity: progress > 0.02 && progress < 0.98 ? 0.95 : 0,
-                  scale: 1,
-                });
-              } catch {
-                // Ignore getPointAtLength errors on detached nodes
-              }
-            },
           },
           startTime
         );
 
-        // Gradually settle completed white ink strokes into soft translucent white
-        const strokeEndTime = startTime + strokeConfig.duration;
-        tl.to(
-          path,
-          {
-            stroke: 'rgba(244, 244, 244, 0.72)',
-            duration: 0.45,
-            ease: 'sine.out',
-          },
-          strokeEndTime - (strokeConfig.fadeDelay ?? 0.08)
-        );
-
-        cursorTime = strokeEndTime;
+        cursorTime = startTime + strokeConfig.duration;
       });
 
-      // Hide pen tip glow when writing finishes
-      if (penTipRef.current) {
-        tl.to(
-          penTipRef.current,
-          {
-            opacity: 0,
-            scale: 0.4,
-            duration: 0.18,
-            ease: 'power2.out',
-          },
-          cursorTime
-        );
-      }
-
-      // Final crisp pulse of all strokes back to bright white before exit
-      tl.to(
-        paths,
-        {
-          stroke: '#F4F4F4',
-          duration: 0.28,
-          ease: 'power2.out',
-          stagger: 0.012,
-        },
-        cursorTime + 0.02
-      );
-
-      // Hold completed signature briefly, then trigger hero entrance & cinematic upward curtain exit
-      const exitStartTime = cursorTime + 0.35;
+      // Hold completed solid white signature briefly, then trigger hero entrance & upward curtain exit
+      const exitStartTime = cursorTime + 0.38;
 
       tl.call(
         () => {
@@ -357,7 +258,7 @@ export function Preloader({ onComplete }: PreloaderProps = {}) {
         tl.to(
           svgRef.current,
           {
-            y: -22,
+            y: -24,
             opacity: 0,
             duration: 0.48,
             ease: 'power3.inOut',
@@ -370,7 +271,7 @@ export function Preloader({ onComplete }: PreloaderProps = {}) {
         overlayRef.current,
         {
           yPercent: -100,
-          duration: 0.78,
+          duration: 0.82,
           ease: 'expo.inOut',
         },
         exitStartTime + 0.05
@@ -394,59 +295,50 @@ export function Preloader({ onComplete }: PreloaderProps = {}) {
       aria-live="polite"
       className="fixed inset-0 z-[2147483647] flex items-center justify-center bg-[#0F1012] select-none pointer-events-auto overflow-hidden will-change-transform"
     >
-      {/* Balanced Medium-Large Signature Container (No green glow, no loading bar) */}
-      <div className="relative flex items-center justify-center w-[280px] sm:w-[340px] md:w-[400px] lg:w-[440px] px-4">
+      {/* Reference-matched Signature Width (~460px–520px on Desktop, ~320px on Mobile) */}
+      <div className="relative flex items-center justify-center w-[320px] sm:w-[400px] md:w-[470px] lg:w-[510px] px-4">
         <svg
           ref={svgRef}
-          viewBox="30 15 680 255"
+          viewBox="60 10 595 245"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
           className="w-full h-auto overflow-visible"
           aria-hidden="true"
         >
-          <defs>
-            <filter
-              id="signature-pen-glow"
-              x="-50%"
-              y="-50%"
-              width="200%"
-              height="200%"
-            >
-              <feGaussianBlur stdDeviation="3" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
+          {/* 1. Translucent Base Track (Unwritten letters visible at ~28% opacity like reference) */}
+          <g opacity="0.26">
+            {SIGNATURE_STROKES.map((stroke) => (
+              <path
+                key={`base-${stroke.id}`}
+                d={stroke.d}
+                fill="none"
+                stroke="#FFFFFF"
+                strokeWidth={stroke.strokeWidth ?? 4.5}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            ))}
+          </g>
 
-          {SIGNATURE_STROKES.map((stroke, idx) => (
-            <path
-              key={stroke.id}
-              ref={(el) => {
-                strokeRefs.current[idx] = el;
-              }}
-              id={stroke.id}
-              data-letter={stroke.label}
-              d={stroke.d}
-              fill="none"
-              stroke="#F4F4F4"
-              strokeWidth={stroke.strokeWidth ?? 3.6}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          ))}
-
-          {/* Clean white nib point following active pen trajectory */}
-          <circle
-            ref={penTipRef}
-            cx="152"
-            cy="108"
-            r="3"
-            fill="#FFFFFF"
-            filter="url(#signature-pen-glow)"
-            className="pointer-events-none"
-          />
+          {/* 2. Solid White Animated Ink Layer (Fills letter by letter in writing order) */}
+          <g>
+            {SIGNATURE_STROKES.map((stroke, idx) => (
+              <path
+                key={stroke.id}
+                ref={(el) => {
+                  strokeRefs.current[idx] = el;
+                }}
+                id={stroke.id}
+                data-letter={stroke.label}
+                d={stroke.d}
+                fill="none"
+                stroke="#FFFFFF"
+                strokeWidth={stroke.strokeWidth ?? 4.5}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            ))}
+          </g>
         </svg>
       </div>
     </div>,
