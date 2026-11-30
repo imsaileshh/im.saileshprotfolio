@@ -9,7 +9,7 @@ import dynamic from 'next/dynamic';
 import { MobileBottomNav } from './MobileBottomNav';
 import { MobileFooter } from './MobileFooter';
 import { AnalyticsTracker } from '../analytics/AnalyticsTracker';
-import { LogoPreloader } from '../ui/LogoPreloader';
+import { Preloader } from '../ui/Preloader';
 
 const ResumeModal = dynamic(() => import('../resume/ResumeModal').then((m) => m.ResumeModal));
 const HireMeModal = dynamic(() => import('../hire/HireMeModal').then((m) => m.HireMeModal));
@@ -93,7 +93,7 @@ export function RootLayoutWrapper({ children }: { children: React.ReactNode }) {
   return (
     <>
       <AnalyticsTracker />
-      <LogoPreloader />
+      <Preloader />
       {isResumeOpen && <ResumeModal isOpen={isResumeOpen} onClose={() => setIsResumeOpen(false)} />}
       {isHireMeOpen && <HireMeModal isOpen={isHireMeOpen} onClose={() => setIsHireMeOpen(false)} />}
 

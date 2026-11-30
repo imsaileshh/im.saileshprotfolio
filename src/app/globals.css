@@ -358,7 +358,7 @@ html[data-portfolio-intro="pending"]::before {
   position: fixed;
   inset: 0;
   z-index: 2147483646;
-  background: #0f1012;
+  background: #C90000;
 }
 
 @media (prefers-reduced-motion: no-preference) {

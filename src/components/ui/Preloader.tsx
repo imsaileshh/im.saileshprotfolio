@@ -1,319 +1,457 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import gsap from 'gsap';
+
+interface SignatureStroke {
+  id: string;
+  label: string;
+  d: string;
+  duration: number;
+  ease: string;
+  delayBefore?: number;
+  fadeDelay?: number;
+  strokeWidth?: number;
+}
+
+/**
+ * Hand-crafted calligraphic cursive SVG stroke paths for "Sailesh",
+ * ordered in authentic pen-writing sequence:
+ * 1. Capital 'S' flourish
+ * 2. Lowercase 'a' bowl + downstroke connector
+ * 3. Lowercase 'i' body + connector
+ * 4. Lowercase 'i' tittle (dot)
+ * 5. Tall looped 'l'
+ * 6. Lowercase 'e' loop
+ * 7. Lowercase 's' cursive curve
+ * 8. Tall looped 'h' + trailing signature flourish
+ * 9. Dynamic underline sweep
+ */
+const SIGNATURE_STROKES: SignatureStroke[] = [
+  {
+    id: 'stroke-S',
+    label: 'S',
+    d: 'M 152 108 C 166 78, 144 52, 114 62 C 82 72, 76 112, 114 140 C 154 168, 160 218, 110 228 C 72 235, 48 214, 58 188 C 66 168, 96 176, 148 198',
+    duration: 0.56,
+    ease: 'power2.inOut',
+    delayBefore: 0,
+    fadeDelay: 0.14,
+    strokeWidth: 4.8,
+  },
+  {
+    id: 'stroke-a-bowl',
+    label: 'a-bowl',
+    d: 'M 206 164 C 190 144, 158 152, 152 180 C 146 206, 174 218, 196 192 C 204 182, 206 168, 206 160',
+    duration: 0.34,
+    ease: 'power1.inOut',
+    delayBefore: -0.04,
+    fadeDelay: 0.12,
+    strokeWidth: 4.4,
+  },
+  {
+    id: 'stroke-a-stem',
+    label: 'a-stem',
+    d: 'M 206 160 C 204 182, 202 204, 214 208 C 226 212, 240 196, 250 162',
+    duration: 0.24,
+    ease: 'power1.out',
+    delayBefore: -0.02,
+    fadeDelay: 0.12,
+    strokeWidth: 4.4,
+  },
+  {
+    id: 'stroke-i-stem',
+    label: 'i-stem',
+    d: 'M 250 162 C 246 184, 246 206, 258 208 C 272 210, 290 188, 304 156',
+    duration: 0.25,
+    ease: 'power1.inOut',
+    delayBefore: -0.02,
+    fadeDelay: 0.12,
+    strokeWidth: 4.4,
+  },
+  {
+    id: 'stroke-l',
+    label: 'l',
+    d: 'M 304 156 C 324 114, 344 58, 326 48 C 308 38, 292 98, 296 166 C 298 198, 310 212, 328 206 C 344 200, 356 188, 366 178',
+    duration: 0.46,
+    ease: 'power2.inOut',
+    delayBefore: -0.03,
+    fadeDelay: 0.12,
+    strokeWidth: 4.5,
+  },
+  {
+    id: 'stroke-e',
+    label: 'e',
+    d: 'M 366 178 C 384 176, 404 162, 396 148 C 388 134, 362 146, 358 176 C 354 202, 376 214, 400 202 C 414 195, 424 182, 434 164',
+    duration: 0.36,
+    ease: 'power1.inOut',
+    delayBefore: -0.03,
+    fadeDelay: 0.12,
+    strokeWidth: 4.4,
+  },
+  {
+    id: 'stroke-s',
+    label: 's',
+    d: 'M 434 164 C 444 148, 456 144, 464 156 C 474 170, 482 194, 456 208 C 436 216, 424 204, 442 194 C 462 184, 482 170, 496 148',
+    duration: 0.38,
+    ease: 'power1.inOut',
+    delayBefore: -0.03,
+    fadeDelay: 0.12,
+    strokeWidth: 4.4,
+  },
+  {
+    id: 'stroke-h',
+    label: 'h',
+    d: 'M 496 148 C 516 106, 536 48, 518 40 C 500 32, 484 102, 482 210 C 482 194, 502 154, 524 156 C 542 158, 534 198, 550 204 C 572 212, 624 190, 684 164',
+    duration: 0.62,
+    ease: 'power2.out',
+    delayBefore: -0.03,
+    fadeDelay: 0.15,
+    strokeWidth: 4.6,
+  },
+  {
+    id: 'stroke-i-dot',
+    label: 'i-dot',
+    d: 'M 256 124 C 258 121, 263 120, 265 123',
+    duration: 0.12,
+    ease: 'power2.out',
+    delayBefore: 0.04,
+    fadeDelay: 0.1,
+    strokeWidth: 6.2,
+  },
+  {
+    id: 'stroke-underline',
+    label: 'underline',
+    d: 'M 118 248 C 256 232, 454 220, 656 206 C 674 205, 646 216, 612 224',
+    duration: 0.44,
+    ease: 'power3.out',
+    delayBefore: 0.03,
+    fadeDelay: 0.12,
+    strokeWidth: 3.4,
+  },
+];
 
 function isBotOrLighthouse(): boolean {
   if (typeof window === 'undefined') return false;
   const ua = window.navigator?.userAgent || '';
   return (
-    /Lighthouse|Chrome-Lighthouse|Speed Insights|Google-InspectionTool|Headless|PageSpeed|PTST/i.test(ua) ||
-    Boolean((window.navigator as { webdriver?: boolean })?.webdriver)
+    /Lighthouse|Chrome-Lighthouse|Speed Insights|Google-InspectionTool|Headless|PageSpeed|PTST/i.test(
+      ua
+    ) || Boolean((window.navigator as { webdriver?: boolean })?.webdriver)
   );
 }
 
-const STEPS = [
-  { progress: 15, text: 'Initializing', stepIndex: 0 },
-  { progress: 35, text: 'Loading', stepIndex: 1 },
-  { progress: 55, text: 'Preparing', stepIndex: 2 },
-  { progress: 75, text: 'Almost ready', stepIndex: 3 },
-  { progress: 100, text: 'Ready', stepIndex: 3 },
-];
+export interface PreloaderProps {
+  /** Optional callback fired when the preloader finishes its exit animation */
+  onComplete?: () => void;
+}
 
-// Continuous character coordinates & keyframe arcs on SVG (viewBox 0 0 200 150):
-// Ground: x: 12, y: 120
-// Step 1: x: 44, y: 92
-// Step 2: x: 94, y: 62
-// Step 3: x: 144, y: 32
-const characterArcs = [
-  // Step 0: Initial position on ground
-  { x: 12, y: 120, scaleY: 1, rotate: 0 },
-  // Step 1: Arc climb onto Step 1
-  { x: [12, 28, 44], y: [120, 68, 92], scaleY: [1, 0.95, 1], rotate: [0, 4, 0] },
-  // Step 2: Arc climb onto Step 2
-  { x: [44, 69, 94], y: [92, 38, 62], scaleY: [1, 0.95, 1], rotate: [0, 4, 0] },
-  // Step 3: Arc climb onto Step 3 (Top step)
-  { x: [94, 119, 144], y: [62, 8, 32], scaleY: [1, 0.95, 1], rotate: [0, 4, 0] },
-];
+export function Preloader({ onComplete }: PreloaderProps = {}) {
+  const [mounted, setMounted] = useState(false);
+  const [active, setActive] = useState(false);
 
-export function Preloader() {
-  const [isVisible, setIsVisible] = useState(false);
-  const [stepIndex, setStepIndex] = useState(0);
-  const [isExiting, setIsExiting] = useState(false);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const strokeRefs = useRef<(SVGPathElement | null)[]>([]);
+  const penTipRef = useRef<SVGCircleElement>(null);
 
   useEffect(() => {
-    // Only run if explicitly requested via query parameter (?intro or ?preloader)
-    try {
-      const urlParams = new URLSearchParams(window.location.search);
-      const forcePreloader = urlParams.has('intro') || urlParams.has('preloader');
-      if (!forcePreloader) {
-        return;
-      }
-    } catch {
+    setMounted(true);
+
+    const root = document.documentElement;
+    const query = new URLSearchParams(window.location.search);
+    const forceReplay = query.has('intro') || query.has('preloader');
+    const isDashboard = window.location.pathname.startsWith('/dashboard');
+    const isEligibleRoute = window.location.pathname === '/' || forceReplay;
+
+    if (isDashboard || !isEligibleRoute || isBotOrLighthouse()) {
+      delete root.dataset.portfolioIntro;
       return;
     }
 
-    if (
-      isBotOrLighthouse() ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
+    const prefersReducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+
+    if (prefersReducedMotion) {
+      delete root.dataset.portfolioIntro;
       return;
     }
 
-    setIsVisible(true);
-
-    const t1 = setTimeout(() => setStepIndex(1), 320);
-    const t2 = setTimeout(() => setStepIndex(2), 680);
-    const t3 = setTimeout(() => setStepIndex(3), 1040);
-    const t4 = setTimeout(() => setStepIndex(4), 1400);
-
-    const tExit = setTimeout(() => {
-      setIsExiting(true);
-      setTimeout(() => {
-        setIsVisible(false);
-      }, 400);
-    }, 1750);
-
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-      clearTimeout(t3);
-      clearTimeout(t4);
-      clearTimeout(tExit);
-    };
+    setActive(true);
   }, []);
 
-  if (!isVisible) return null;
+  useEffect(() => {
+    if (!active || !mounted) return;
 
-  const currentStep = STEPS[stepIndex] || STEPS[0];
-  const isComplete = stepIndex >= 4;
-  const activeStepNum = currentStep.stepIndex;
+    const root = document.documentElement;
+    const body = document.body;
+    const scrollContainer = document.getElementById('scroll-container');
 
-  return (
-    <AnimatePresence>
-      {isVisible && (
-        <motion.div
-          key="portfolio-preloader"
-          initial={{ opacity: 1 }}
-          animate={{ opacity: isExiting ? 0 : 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#08090B] text-[#F4F4F4] select-none pointer-events-auto overflow-hidden px-4"
+    // Lock scrolling across html, body, and the internal portfolio scroll container
+    const prevHtmlOverflow = root.style.overflow;
+    const prevBodyOverflow = body.style.overflow;
+    const prevContainerOverflow = scrollContainer?.style.overflow;
+
+    root.dataset.portfolioIntro = 'running';
+    root.style.overflow = 'hidden';
+    body.style.overflow = 'hidden';
+    if (scrollContainer) {
+      scrollContainer.style.overflow = 'hidden';
+    }
+
+    const unlockScroll = () => {
+      root.style.overflow = prevHtmlOverflow;
+      body.style.overflow = prevBodyOverflow;
+      if (scrollContainer) {
+        scrollContainer.style.overflow = prevContainerOverflow || '';
+      }
+    };
+
+    const ctx = gsap.context(() => {
+      const paths = strokeRefs.current.filter(
+        (el): el is SVGPathElement => el !== null
+      );
+
+      if (paths.length === 0 || !overlayRef.current) return;
+
+      // Measure exact SVG path lengths and initialize dash arrays
+      paths.forEach((path) => {
+        const length = path.getTotalLength();
+        gsap.set(path, {
+          strokeDasharray: length,
+          strokeDashoffset: length,
+          stroke: '#FFFFFF',
+          opacity: 0,
+        });
+      });
+
+      if (penTipRef.current) {
+        gsap.set(penTipRef.current, { opacity: 0, scale: 0.6 });
+      }
+
+      const tl = gsap.timeline({
+        defaults: { overwrite: 'auto' },
+        onComplete: () => {
+          delete root.dataset.portfolioIntro;
+          unlockScroll();
+          setActive(false);
+          onComplete?.();
+        },
+      });
+
+      // Subtle initial entrance of the signature canvas
+      if (svgRef.current) {
+        gsap.set(svgRef.current, { scale: 0.98, opacity: 1 });
+        tl.to(
+          svgRef.current,
+          {
+            scale: 1,
+            duration: 2.8,
+            ease: 'power1.out',
+          },
+          0
+        );
+      }
+
+      let cursorTime = 0.15;
+
+      SIGNATURE_STROKES.forEach((strokeConfig, index) => {
+        const path = paths[index];
+        if (!path) return;
+
+        const length = path.getTotalLength();
+        const startTime = Math.max(
+          0,
+          cursorTime + (strokeConfig.delayBefore ?? 0)
+        );
+
+        // Reveal stroke cap cleanly at start of stroke
+        tl.set(
+          path,
+          {
+            opacity: 1,
+          },
+          startTime
+        );
+
+        // Progressive handwriting draw animation via stroke-dashoffset
+        tl.to(
+          path,
+          {
+            strokeDashoffset: 0,
+            duration: strokeConfig.duration,
+            ease: strokeConfig.ease,
+            onUpdate: function () {
+              if (!penTipRef.current) return;
+              const progress = this.progress();
+              const currentLength = progress * length;
+              try {
+                const pt = path.getPointAtLength(currentLength);
+                gsap.set(penTipRef.current, {
+                  attr: { cx: pt.x, cy: pt.y },
+                  opacity: progress > 0.02 && progress < 0.98 ? 0.95 : 0,
+                  scale: 1,
+                });
+              } catch {
+                // Ignore getPointAtLength errors on detached nodes
+              }
+            },
+          },
+          startTime
+        );
+
+        // Gradually transition completed white ink strokes into soft translucent pink
+        // while keeping the signature crisp and legible
+        const strokeEndTime = startTime + strokeConfig.duration;
+        tl.to(
+          path,
+          {
+            stroke: 'rgba(255, 196, 206, 0.76)',
+            duration: 0.55,
+            ease: 'sine.out',
+          },
+          strokeEndTime - (strokeConfig.fadeDelay ?? 0.1)
+        );
+
+        cursorTime = strokeEndTime;
+      });
+
+      // Hide pen tip glow when writing finishes
+      if (penTipRef.current) {
+        tl.to(
+          penTipRef.current,
+          {
+            opacity: 0,
+            scale: 0.4,
+            duration: 0.2,
+            ease: 'power2.out',
+          },
+          cursorTime
+        );
+      }
+
+      // Final crisp pulse of all strokes back to bright white/luminous rose before exit
+      tl.to(
+        paths,
+        {
+          stroke: 'rgba(255, 232, 236, 0.94)',
+          duration: 0.32,
+          ease: 'power2.out',
+          stagger: 0.015,
+        },
+        cursorTime + 0.04
+      );
+
+      // Hold completed signature briefly, then trigger hero entrance & cinematic upward curtain exit
+      const exitStartTime = cursorTime + 0.42;
+
+      tl.call(
+        () => {
+          root.dataset.portfolioIntro = 'exiting';
+        },
+        undefined,
+        exitStartTime
+      );
+
+      if (svgRef.current) {
+        tl.to(
+          svgRef.current,
+          {
+            y: -28,
+            opacity: 0,
+            duration: 0.55,
+            ease: 'power3.inOut',
+          },
+          exitStartTime
+        );
+      }
+
+      tl.to(
+        overlayRef.current,
+        {
+          yPercent: -100,
+          duration: 0.88,
+          ease: 'expo.inOut',
+        },
+        exitStartTime + 0.06
+      );
+    }, overlayRef);
+
+    return () => {
+      ctx.revert();
+      unlockScroll();
+      delete root.dataset.portfolioIntro;
+    };
+  }, [active, mounted, onComplete]);
+
+  if (!mounted || !active) return null;
+
+  return createPortal(
+    <div
+      ref={overlayRef}
+      role="status"
+      aria-label="Loading Sailesh portfolio"
+      aria-live="polite"
+      className="fixed inset-0 z-[2147483647] flex items-center justify-center bg-[#C90000] select-none pointer-events-auto overflow-hidden will-change-transform"
+    >
+      <div className="relative flex items-center justify-center w-[86vw] max-w-[560px] sm:w-[74vw] md:w-[64vw] lg:max-w-[640px] px-4">
+        <svg
+          ref={svgRef}
+          viewBox="30 15 680 255"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="w-full h-auto overflow-visible drop-shadow-[0_4px_24px_rgba(255,255,255,0.12)]"
+          aria-hidden="true"
         >
-          {/* Subtle Top-Left Brand (Desktop only) */}
-          <div className="hidden sm:block fixed top-6 left-8 text-[11px] font-mono tracking-[0.14em] text-[#9A9CA2]/40 uppercase pointer-events-none">
-            SAILESH P
-          </div>
-
-          {/* Subtle Bottom-Right Percentage (Desktop only) */}
-          <div className="hidden sm:block fixed bottom-6 right-8 text-[11px] font-mono tracking-[0.14em] text-[#2DD4BF]/70 font-semibold pointer-events-none">
-            {currentStep.progress}%
-          </div>
-
-          {/* Ambient Background Radial Glow behind central loader */}
-          <div className="absolute w-[280px] h-[280px] rounded-full bg-[radial-gradient(circle_at_center,rgba(45,212,191,0.06)_0%,transparent_55%)] pointer-events-none -z-10" />
-
-          {/* Single Compact Central Loader Component */}
-          <motion.div
-            initial={{ opacity: 0, y: 8, scale: 0.96 }}
-            animate={{
-              opacity: isExiting ? 0 : 1,
-              y: isExiting ? -8 : 0,
-              scale: isExiting ? 0.98 : 1,
-            }}
-            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="flex w-[240px] sm:w-[280px] md:w-[300px] flex-col items-center gap-3.5 text-center"
-          >
-            {/* 1. Animated Vector SVG Illustration */}
-            <div className="relative w-[160px] h-[115px] sm:w-[190px] sm:h-[135px] md:w-[200px] md:h-[140px] flex items-center justify-center">
-              <svg viewBox="0 0 200 150" className="w-full h-full overflow-visible">
-                <defs>
-                  <linearGradient id="stepGrad1" x1="0" y1="1" x2="0" y2="0">
-                    <stop offset="0%" stopColor="#0d2422" />
-                    <stop offset="100%" stopColor="#17443d" />
-                  </linearGradient>
-                  <linearGradient id="stepGrad2" x1="0" y1="1" x2="0" y2="0">
-                    <stop offset="0%" stopColor="#123530" />
-                    <stop offset="100%" stopColor="#1f584e" />
-                  </linearGradient>
-                  <linearGradient id="stepGrad3" x1="0" y1="1" x2="0" y2="0">
-                    <stop offset="0%" stopColor="#184a42" />
-                    <stop offset="100%" stopColor="#2dd4bf" />
-                  </linearGradient>
-                </defs>
-
-                {/* Subtle Ground Line */}
-                <line x1="10" y1="135" x2="190" y2="135" stroke="#ffffff" strokeOpacity="0.06" strokeWidth="1.5" strokeLinecap="round" />
-
-                {/* Step 1 Bar */}
-                <motion.rect
-                  x="30"
-                  y="102"
-                  width="32"
-                  height="33"
-                  rx="5"
-                  fill="url(#stepGrad1)"
-                  stroke="#2dd4bf"
-                  strokeOpacity={activeStepNum >= 1 ? '0.4' : '0.15'}
-                  strokeWidth="1"
-                  initial={{ scaleY: 0, opacity: 0.3 }}
-                  animate={{
-                    scaleY: activeStepNum >= 1 ? 1 : 0,
-                    opacity: activeStepNum >= 1 ? 1 : 0.3,
-                  }}
-                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                  style={{ transformOrigin: 'bottom' }}
-                />
-
-                {/* Step 2 Bar */}
-                <motion.rect
-                  x="80"
-                  y="72"
-                  width="32"
-                  height="63"
-                  rx="5"
-                  fill="url(#stepGrad2)"
-                  stroke="#2dd4bf"
-                  strokeOpacity={activeStepNum >= 2 ? '0.5' : '0.15'}
-                  strokeWidth="1"
-                  initial={{ scaleY: 0, opacity: 0.3 }}
-                  animate={{
-                    scaleY: activeStepNum >= 2 ? 1 : 0,
-                    opacity: activeStepNum >= 2 ? 1 : 0.3,
-                  }}
-                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                  style={{ transformOrigin: 'bottom' }}
-                />
-
-                {/* Step 3 Bar (Top Step) */}
-                <motion.rect
-                  x="130"
-                  y="42"
-                  width="32"
-                  height="93"
-                  rx="5"
-                  fill="url(#stepGrad3)"
-                  stroke="#2dd4bf"
-                  strokeOpacity={activeStepNum >= 3 ? '0.7' : '0.15'}
-                  strokeWidth="1.5"
-                  initial={{ scaleY: 0, opacity: 0.3 }}
-                  animate={{
-                    scaleY: activeStepNum >= 3 ? 1 : 0,
-                    opacity: activeStepNum >= 3 ? 1 : 0.3,
-                  }}
-                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                  style={{ transformOrigin: 'bottom' }}
-                />
-
-                {/* Target Bullseye at Top-Right (Calm before completion; single pulse at 100%) */}
-                <g transform="translate(146, 20)">
-                  {/* Expanding Ring on Success */}
-                  {isComplete && (
-                    <motion.circle
-                      r="13"
-                      fill="none"
-                      stroke="#2dd4bf"
-                      strokeWidth="1.5"
-                      initial={{ scale: 0.8, opacity: 0.8 }}
-                      animate={{ scale: 1.5, opacity: 0 }}
-                      transition={{ duration: 0.5, ease: 'easeOut' }}
-                    />
-                  )}
-                  {/* Outer Ring */}
-                  <motion.circle
-                    r="12"
-                    fill="none"
-                    stroke="#2dd4bf"
-                    strokeWidth="1.5"
-                    animate={{
-                      scale: isComplete ? [1, 1.08, 1] : 1,
-                      opacity: isComplete ? 1 : 0.6,
-                    }}
-                    transition={{ duration: 0.4 }}
-                  />
-                  {/* Middle Ring */}
-                  <circle r="7.5" fill="none" stroke="#38bdf8" strokeWidth="1.2" opacity={isComplete ? 0.9 : 0.5} />
-                  {/* Center Dot */}
-                  <circle r="3.5" fill="#2dd4bf" opacity={isComplete ? 1 : 0.7} />
-                  
-                  {/* Arrow Accent */}
-                  <motion.path
-                    d="M 10 -10 L 5 -5 M 10 -10 L 10 -5 M 10 -10 L 5 -10"
-                    stroke="#2dd4bf"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    animate={{
-                      y: isComplete ? [0, -3, 0] : 0,
-                      opacity: isComplete ? 1 : 0.6,
-                    }}
-                    transition={{ duration: 0.4 }}
-                  />
-                </g>
-
-                {/* Continuous Arc Character Motion */}
-                <motion.g
-                  animate={characterArcs[activeStepNum]}
-                  transition={{
-                    duration: 0.42,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                >
-                  {/* Character Head */}
-                  <circle cx="0" cy="-13" r="5" fill="#2dd4bf" />
-                  {/* Torso */}
-                  <path d="M -4 -5 Q 0 -8 4 -5 L 3.5 5 Q 0 7 -3.5 5 Z" fill="#38bdf8" />
-                  {/* Arms */}
-                  <path d="M -3.5 -3 L -7 -10 M 3.5 -3 L 7 -10" stroke="#2dd4bf" strokeWidth="1.8" strokeLinecap="round" />
-                  {/* Legs */}
-                  <path d="M -2.5 5 L -3.5 13 M 2.5 5 L 3.5 13" stroke="#2dd4bf" strokeWidth="2" strokeLinecap="round" />
-                </motion.g>
-              </svg>
-            </div>
-
-            {/* 2. Slim Progress Bar (Staggered Intro 100ms) */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.3, delay: 0.1 }}
-              className="w-[190px] sm:w-[220px] md:w-[240px] h-[2.5px] bg-white/[0.08] rounded-full overflow-hidden relative"
+          <defs>
+            <filter
+              id="signature-pen-glow"
+              x="-50%"
+              y="-50%"
+              width="200%"
+              height="200%"
             >
-              <motion.div
-                animate={{ width: `${currentStep.progress}%` }}
-                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                className="h-full bg-gradient-to-r from-teal-500 to-[#2dd4bf] rounded-full shadow-[0_0_8px_rgba(45,212,191,0.6)]"
-              />
-            </motion.div>
+              <feGaussianBlur stdDeviation="3.5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
 
-            {/* 3. Status Text (Staggered Intro 180ms) */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.3, delay: 0.18 }}
-              className="h-5 flex items-center justify-center overflow-hidden"
-            >
-              <AnimatePresence mode="wait">
-                <motion.span
-                  key={currentStep.text}
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                  className="text-[11px] font-mono tracking-[0.14em] uppercase text-[#9A9CA2]"
-                >
-                  {currentStep.text}
-                </motion.span>
-              </AnimatePresence>
-            </motion.div>
+          {SIGNATURE_STROKES.map((stroke, idx) => (
+            <path
+              key={stroke.id}
+              ref={(el) => {
+                strokeRefs.current[idx] = el;
+              }}
+              id={stroke.id}
+              data-letter={stroke.label}
+              d={stroke.d}
+              fill="none"
+              stroke="#FFFFFF"
+              strokeWidth={stroke.strokeWidth ?? 4.5}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          ))}
 
-            {/* 4. SAILESH.P Brand Name */}
-            <div className="text-xl font-semibold tracking-tight text-[#F4F4F4]">
-              SAILESH<span className="text-[#2DD4BF]">.</span>P
-            </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          {/* Subtle glowing nib point following active pen trajectory */}
+          <circle
+            ref={penTipRef}
+            cx="152"
+            cy="108"
+            r="3.2"
+            fill="#FFFFFF"
+            filter="url(#signature-pen-glow)"
+            className="pointer-events-none"
+          />
+        </svg>
+      </div>
+    </div>,
+    document.body
   );
 }
 
+export default Preloader;
