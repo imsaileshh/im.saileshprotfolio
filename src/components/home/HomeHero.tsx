@@ -39,7 +39,7 @@ export function HomeHero({ heroContent, specializingIn }: HomeHeroProps) {
   const shouldReduceMotion = useReducedMotion();
   const [isDesktop, setIsDesktop] = useState(false);
 
-  // Content defaults conforming to the reference specification
+  // Content defaults with consistent typography scale
   const content = {
     eyebrow: heroContent?.eyebrow || 'UI/UX DESIGNER · FRONTEND DEVELOPER',
     heading: heroContent?.heading || "Hey, I'm Sailesh P!",
@@ -51,7 +51,7 @@ export function HomeHero({ heroContent, specializingIn }: HomeHeroProps) {
       "I'm a UI/UX Designer and Frontend Developer focused on creating intuitive user experiences and high-performance web applications.",
     headingFontFamily: heroContent?.headingFontFamily || '"Helvetica Neue", Helvetica, Arial, sans-serif',
     headingFontWeight: heroContent?.headingFontWeight || '600',
-    headingFontSize: heroContent?.headingFontSize || 'clamp(34px, 4vw, 46px)',
+    headingFontSize: 'clamp(34px, 3.8vw, 44px)',
     headingColor: heroContent?.headingColor || '',
     highlightColor: heroContent?.highlightColor || '',
     imageUrl: heroContent?.imageUrl || '/images/profile/IMG_0871.jpg',
@@ -93,12 +93,12 @@ export function HomeHero({ heroContent, specializingIn }: HomeHeroProps) {
     <section
       id="home"
       onMouseMove={handleMouseMove}
-      className="relative w-full pt-5 sm:pt-8 lg:py-16 pb-6 sm:pb-10 px-4 sm:px-6 md:px-10 lg:px-14 overflow-hidden flex flex-col justify-center min-h-0 lg:min-h-[calc(100dvh-56px)]"
+      className="relative w-full pt-5 sm:pt-8 md:py-12 lg:py-16 pb-6 sm:pb-10 px-4 sm:px-6 md:px-10 lg:px-14 overflow-hidden flex flex-col justify-center min-h-0 md:min-h-[calc(100dvh-40px)] lg:min-h-[calc(100dvh-48px)]"
     >
       {/* ── Background Editorial Typographic Watermark ── */}
       <div
         aria-hidden="true"
-        className="hero-watermark absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 select-none pointer-events-none w-full max-w-[1120px] flex justify-center items-center overflow-hidden -z-10"
+        className="hero-watermark absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 select-none pointer-events-none w-full max-w-[1240px] flex justify-center items-center overflow-hidden -z-10"
       />
 
       {/* ── Desktop Ambient Cursor Radial Glow ── */}
@@ -118,8 +118,8 @@ export function HomeHero({ heroContent, specializingIn }: HomeHeroProps) {
         />
       )}
 
-      {/* ── Main Hero Composition Grid (Centered & Balanced like Reference) ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 xl:gap-16 items-center w-full max-w-[1120px] mx-auto lg:px-6 xl:px-10">
+      {/* ── Main Hero Composition Grid (Exact max-w-[1240px] alignment with Works & all sections below) ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 xl:gap-14 items-center w-full max-w-[1240px] mx-auto">
         {/* ── LEFT: Main Content & Headline (Col 1-7 on Desktop, Order 2 on Mobile) ── */}
         <div className="lg:col-span-7 flex flex-col items-start text-left z-10 order-2 lg:order-1">
           {/* Eyebrow Label */}
@@ -130,7 +130,7 @@ export function HomeHero({ heroContent, specializingIn }: HomeHeroProps) {
             </span>
           </div>
 
-          {/* Primary Headline: Prominent 42px–46px desktop size matching reference */}
+          {/* Primary Headline */}
           <h1
             data-intro-hero="heading"
             style={{
@@ -140,15 +140,23 @@ export function HomeHero({ heroContent, specializingIn }: HomeHeroProps) {
               letterSpacing: '-0.03em',
               color: content.headingColor || undefined,
             }}
-            className="text-left mb-4 sm:mb-5 text-foreground leading-[1.12] tracking-[-0.03em]"
+            className="text-left mb-3.5 sm:mb-4 text-foreground leading-[1.12] tracking-[-0.03em]"
           >
             {renderHeadingWithHighlight(content.heading, content.headingHighlight, content.highlightColor)}
           </h1>
 
-          {/* Unified Bio / Description Block: Clean 3-line wrap at ~520px max-width, 16px–17px size */}
+          {/* Tagline */}
+          <p
+            data-intro-hero="subtitle"
+            className="font-helvetica text-[16px] sm:text-[17px] md:text-[18px] font-medium text-foreground leading-snug tracking-normal mb-2.5 sm:mb-3"
+          >
+            {content.tagline}
+          </p>
+
+          {/* Description */}
           <p
             data-intro-hero="description"
-            className="font-helvetica text-[15px] sm:text-[16px] lg:text-[17px] font-normal text-[var(--text-secondary)] leading-[1.65] max-w-none lg:max-w-[530px] mb-8 sm:mb-9 lg:mb-11"
+            className="font-helvetica text-[14.5px] sm:text-[15.5px] md:text-[16px] font-normal text-[var(--text-secondary)] leading-[1.65] max-w-none lg:max-w-[540px] mb-7 sm:mb-8 lg:mb-10"
           >
             {content.description}
           </p>
@@ -162,7 +170,7 @@ export function HomeHero({ heroContent, specializingIn }: HomeHeroProps) {
 
         {/* ── RIGHT: Editorial Portrait Card (Col 8-12 on Desktop, Order 1 on Mobile) ── */}
         <div className="lg:col-span-5 flex flex-col items-center lg:items-end justify-center w-full z-10 mt-1 sm:mt-2 lg:mt-0 order-1 lg:order-2">
-          <div className="relative w-full max-w-[270px] xs:max-w-[290px] sm:max-w-[310px] lg:max-w-[330px] xl:max-w-[345px] mx-auto lg:ml-auto lg:mr-0 group">
+          <div className="relative w-full max-w-[270px] xs:max-w-[290px] sm:max-w-[310px] lg:max-w-[335px] xl:max-w-[350px] mx-auto lg:ml-auto lg:mr-0 group">
             {/* Top Badge: Floating Animation */}
             <div className="hero-float-badge absolute top-4 -left-2 sm:top-5 sm:-left-4 z-20 inline-flex items-center gap-1.5 bg-[var(--card)]/90 backdrop-blur-md text-foreground text-xs sm:text-[12.5px] font-semibold px-3 py-1.5 rounded-lg border border-border shadow-lg shadow-black/10 dark:shadow-black/30 transition-all duration-300 group-hover:border-accent/40 group-hover:shadow-accent/10 select-none">
               <span className="text-accent font-bold text-xs sm:text-sm animate-pulse">⚡</span>
@@ -184,7 +192,7 @@ export function HomeHero({ heroContent, specializingIn }: HomeHeroProps) {
                   fill
                   priority
                   fetchPriority="high"
-                  sizes="(max-width: 480px) 270px, (max-width: 768px) 310px, 345px"
+                  sizes="(max-width: 480px) 270px, (max-width: 768px) 310px, 350px"
                   quality={85}
                   unoptimized={imgSrc.startsWith('/uploads/')}
                   onError={() => {
