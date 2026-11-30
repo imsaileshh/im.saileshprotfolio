@@ -16,7 +16,7 @@ interface SignatureStroke {
 }
 
 /**
- * Refined, compact calligraphic cursive SVG stroke paths for "Sailesh",
+ * Calligraphic cursive SVG stroke paths for "Sailesh",
  * ordered in authentic pen-writing sequence:
  * 1. Capital 'S' flourish
  * 2. Lowercase 'a' bowl + downstroke connector
@@ -37,7 +37,7 @@ const SIGNATURE_STROKES: SignatureStroke[] = [
     ease: 'power2.inOut',
     delayBefore: 0,
     fadeDelay: 0.12,
-    strokeWidth: 3.6,
+    strokeWidth: 3.8,
   },
   {
     id: 'stroke-a-bowl',
@@ -47,7 +47,7 @@ const SIGNATURE_STROKES: SignatureStroke[] = [
     ease: 'power1.inOut',
     delayBefore: -0.04,
     fadeDelay: 0.1,
-    strokeWidth: 3.4,
+    strokeWidth: 3.6,
   },
   {
     id: 'stroke-a-stem',
@@ -57,7 +57,7 @@ const SIGNATURE_STROKES: SignatureStroke[] = [
     ease: 'power1.out',
     delayBefore: -0.02,
     fadeDelay: 0.1,
-    strokeWidth: 3.4,
+    strokeWidth: 3.6,
   },
   {
     id: 'stroke-i-stem',
@@ -67,7 +67,7 @@ const SIGNATURE_STROKES: SignatureStroke[] = [
     ease: 'power1.inOut',
     delayBefore: -0.02,
     fadeDelay: 0.1,
-    strokeWidth: 3.4,
+    strokeWidth: 3.6,
   },
   {
     id: 'stroke-l',
@@ -77,7 +77,7 @@ const SIGNATURE_STROKES: SignatureStroke[] = [
     ease: 'power2.inOut',
     delayBefore: -0.03,
     fadeDelay: 0.1,
-    strokeWidth: 3.5,
+    strokeWidth: 3.7,
   },
   {
     id: 'stroke-e',
@@ -87,7 +87,7 @@ const SIGNATURE_STROKES: SignatureStroke[] = [
     ease: 'power1.inOut',
     delayBefore: -0.03,
     fadeDelay: 0.1,
-    strokeWidth: 3.4,
+    strokeWidth: 3.6,
   },
   {
     id: 'stroke-s',
@@ -97,7 +97,7 @@ const SIGNATURE_STROKES: SignatureStroke[] = [
     ease: 'power1.inOut',
     delayBefore: -0.03,
     fadeDelay: 0.1,
-    strokeWidth: 3.4,
+    strokeWidth: 3.6,
   },
   {
     id: 'stroke-h',
@@ -107,7 +107,7 @@ const SIGNATURE_STROKES: SignatureStroke[] = [
     ease: 'power2.out',
     delayBefore: -0.03,
     fadeDelay: 0.12,
-    strokeWidth: 3.5,
+    strokeWidth: 3.7,
   },
   {
     id: 'stroke-i-dot',
@@ -117,7 +117,7 @@ const SIGNATURE_STROKES: SignatureStroke[] = [
     ease: 'power2.out',
     delayBefore: 0.03,
     fadeDelay: 0.08,
-    strokeWidth: 5.2,
+    strokeWidth: 5.4,
   },
   {
     id: 'stroke-underline',
@@ -127,7 +127,7 @@ const SIGNATURE_STROKES: SignatureStroke[] = [
     ease: 'power3.out',
     delayBefore: 0.02,
     fadeDelay: 0.1,
-    strokeWidth: 2.6,
+    strokeWidth: 2.8,
   },
 ];
 
@@ -154,8 +154,6 @@ export function Preloader({ onComplete }: PreloaderProps = {}) {
   const svgRef = useRef<SVGSVGElement>(null);
   const strokeRefs = useRef<(SVGPathElement | null)[]>([]);
   const penTipRef = useRef<SVGCircleElement>(null);
-  const progressTrackRef = useRef<HTMLDivElement>(null);
-  const progressBarRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -303,19 +301,12 @@ export function Preloader({ onComplete }: PreloaderProps = {}) {
           startTime
         );
 
-        // Gradually transition completed white ink strokes into soft translucent teal/mint
-        // matching the portfolio's #2DD4BF accent & dark theme
+        // Gradually settle completed white ink strokes into soft translucent white
         const strokeEndTime = startTime + strokeConfig.duration;
-        const isAccentStroke =
-          strokeConfig.id === 'stroke-underline' ||
-          strokeConfig.id === 'stroke-i-dot';
-
         tl.to(
           path,
           {
-            stroke: isAccentStroke
-              ? '#2DD4BF'
-              : 'rgba(244, 244, 244, 0.72)',
+            stroke: 'rgba(244, 244, 244, 0.72)',
             duration: 0.45,
             ease: 'sine.out',
           },
@@ -324,20 +315,6 @@ export function Preloader({ onComplete }: PreloaderProps = {}) {
 
         cursorTime = strokeEndTime;
       });
-
-      // Animate slim progress line synchronized with handwriting duration
-      if (progressBarRef.current) {
-        gsap.set(progressBarRef.current, { scaleX: 0, transformOrigin: 'left center' });
-        tl.to(
-          progressBarRef.current,
-          {
-            scaleX: 1,
-            duration: cursorTime,
-            ease: 'power1.inOut',
-          },
-          0.1
-        );
-      }
 
       // Hide pen tip glow when writing finishes
       if (penTipRef.current) {
@@ -353,9 +330,9 @@ export function Preloader({ onComplete }: PreloaderProps = {}) {
         );
       }
 
-      // Final crisp pulse of all strokes to bright white + teal accent before exit
+      // Final crisp pulse of all strokes back to bright white before exit
       tl.to(
-        paths.slice(0, -2),
+        paths,
         {
           stroke: '#F4F4F4',
           duration: 0.28,
@@ -380,23 +357,10 @@ export function Preloader({ onComplete }: PreloaderProps = {}) {
         tl.to(
           svgRef.current,
           {
-            y: -18,
+            y: -22,
             opacity: 0,
             duration: 0.48,
             ease: 'power3.inOut',
-          },
-          exitStartTime
-        );
-      }
-
-      if (progressTrackRef.current) {
-        tl.to(
-          progressTrackRef.current,
-          {
-            y: -12,
-            opacity: 0,
-            duration: 0.38,
-            ease: 'power2.inOut',
           },
           exitStartTime
         );
@@ -428,22 +392,16 @@ export function Preloader({ onComplete }: PreloaderProps = {}) {
       role="status"
       aria-label="Loading Sailesh portfolio"
       aria-live="polite"
-      className="fixed inset-0 z-[2147483647] flex flex-col items-center justify-center bg-[#0F1012] select-none pointer-events-auto overflow-hidden will-change-transform border-b border-white/[0.06]"
+      className="fixed inset-0 z-[2147483647] flex items-center justify-center bg-[#0F1012] select-none pointer-events-auto overflow-hidden will-change-transform"
     >
-      {/* Subtle Ambient Teal Glow matching portfolio theme */}
-      <div
-        aria-hidden="true"
-        className="absolute w-[320px] h-[320px] rounded-full bg-[radial-gradient(circle_at_center,rgba(45,212,191,0.07)_0%,transparent_65%)] pointer-events-none"
-      />
-
-      {/* Compact, Balanced Signature Container */}
-      <div className="relative flex flex-col items-center justify-center w-[210px] sm:w-[250px] md:w-[280px]">
+      {/* Balanced Medium-Large Signature Container (No green glow, no loading bar) */}
+      <div className="relative flex items-center justify-center w-[280px] sm:w-[340px] md:w-[400px] lg:w-[440px] px-4">
         <svg
           ref={svgRef}
           viewBox="30 15 680 255"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          className="w-full h-auto overflow-visible drop-shadow-[0_2px_16px_rgba(45,212,191,0.12)]"
+          className="w-full h-auto overflow-visible"
           aria-hidden="true"
         >
           <defs>
@@ -454,7 +412,7 @@ export function Preloader({ onComplete }: PreloaderProps = {}) {
               width="200%"
               height="200%"
             >
-              <feGaussianBlur stdDeviation="3.5" result="blur" />
+              <feGaussianBlur stdDeviation="3" result="blur" />
               <feMerge>
                 <feMergeNode in="blur" />
                 <feMergeNode in="SourceGraphic" />
@@ -473,34 +431,23 @@ export function Preloader({ onComplete }: PreloaderProps = {}) {
               d={stroke.d}
               fill="none"
               stroke="#F4F4F4"
-              strokeWidth={stroke.strokeWidth ?? 3.5}
+              strokeWidth={stroke.strokeWidth ?? 3.6}
               strokeLinecap="round"
               strokeLinejoin="round"
             />
           ))}
 
-          {/* Glowing teal nib point following active pen trajectory */}
+          {/* Clean white nib point following active pen trajectory */}
           <circle
             ref={penTipRef}
             cx="152"
             cy="108"
-            r="3.2"
-            fill="#2DD4BF"
+            r="3"
+            fill="#FFFFFF"
             filter="url(#signature-pen-glow)"
             className="pointer-events-none"
           />
         </svg>
-
-        {/* Minimal Theme-Matched Progress Line under Signature */}
-        <div
-          ref={progressTrackRef}
-          className="mt-4 h-[2px] w-[130px] sm:w-[150px] rounded-full bg-[#222327] overflow-hidden"
-        >
-          <div
-            ref={progressBarRef}
-            className="h-full w-full rounded-full bg-gradient-to-r from-teal-500/40 via-[#2DD4BF] to-[#2DD4BF] shadow-[0_0_8px_rgba(45,212,191,0.6)]"
-          />
-        </div>
       </div>
     </div>,
     document.body
