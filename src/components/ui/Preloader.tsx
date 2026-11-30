@@ -16,118 +16,118 @@ interface SignatureStroke {
 }
 
 /**
- * Hand-crafted calligraphic cursive SVG stroke paths for "Sailesh",
+ * Refined, compact calligraphic cursive SVG stroke paths for "Sailesh",
  * ordered in authentic pen-writing sequence:
  * 1. Capital 'S' flourish
  * 2. Lowercase 'a' bowl + downstroke connector
  * 3. Lowercase 'i' body + connector
- * 4. Lowercase 'i' tittle (dot)
- * 5. Tall looped 'l'
- * 6. Lowercase 'e' loop
- * 7. Lowercase 's' cursive curve
- * 8. Tall looped 'h' + trailing signature flourish
- * 9. Dynamic underline sweep
+ * 4. Tall looped 'l'
+ * 5. Lowercase 'e' loop
+ * 6. Lowercase 's' cursive curve
+ * 7. Tall looped 'h' + trailing signature flourish
+ * 8. Lowercase 'i' tittle (dot)
+ * 9. Subtle underline accent
  */
 const SIGNATURE_STROKES: SignatureStroke[] = [
   {
     id: 'stroke-S',
     label: 'S',
     d: 'M 152 108 C 166 78, 144 52, 114 62 C 82 72, 76 112, 114 140 C 154 168, 160 218, 110 228 C 72 235, 48 214, 58 188 C 66 168, 96 176, 148 198',
-    duration: 0.56,
+    duration: 0.48,
     ease: 'power2.inOut',
     delayBefore: 0,
-    fadeDelay: 0.14,
-    strokeWidth: 4.8,
+    fadeDelay: 0.12,
+    strokeWidth: 3.6,
   },
   {
     id: 'stroke-a-bowl',
     label: 'a-bowl',
     d: 'M 206 164 C 190 144, 158 152, 152 180 C 146 206, 174 218, 196 192 C 204 182, 206 168, 206 160',
-    duration: 0.34,
+    duration: 0.28,
     ease: 'power1.inOut',
     delayBefore: -0.04,
-    fadeDelay: 0.12,
-    strokeWidth: 4.4,
+    fadeDelay: 0.1,
+    strokeWidth: 3.4,
   },
   {
     id: 'stroke-a-stem',
     label: 'a-stem',
     d: 'M 206 160 C 204 182, 202 204, 214 208 C 226 212, 240 196, 250 162',
-    duration: 0.24,
+    duration: 0.2,
     ease: 'power1.out',
     delayBefore: -0.02,
-    fadeDelay: 0.12,
-    strokeWidth: 4.4,
+    fadeDelay: 0.1,
+    strokeWidth: 3.4,
   },
   {
     id: 'stroke-i-stem',
     label: 'i-stem',
     d: 'M 250 162 C 246 184, 246 206, 258 208 C 272 210, 290 188, 304 156',
-    duration: 0.25,
+    duration: 0.2,
     ease: 'power1.inOut',
     delayBefore: -0.02,
-    fadeDelay: 0.12,
-    strokeWidth: 4.4,
+    fadeDelay: 0.1,
+    strokeWidth: 3.4,
   },
   {
     id: 'stroke-l',
     label: 'l',
     d: 'M 304 156 C 324 114, 344 58, 326 48 C 308 38, 292 98, 296 166 C 298 198, 310 212, 328 206 C 344 200, 356 188, 366 178',
-    duration: 0.46,
+    duration: 0.38,
     ease: 'power2.inOut',
     delayBefore: -0.03,
-    fadeDelay: 0.12,
-    strokeWidth: 4.5,
+    fadeDelay: 0.1,
+    strokeWidth: 3.5,
   },
   {
     id: 'stroke-e',
     label: 'e',
     d: 'M 366 178 C 384 176, 404 162, 396 148 C 388 134, 362 146, 358 176 C 354 202, 376 214, 400 202 C 414 195, 424 182, 434 164',
-    duration: 0.36,
+    duration: 0.3,
     ease: 'power1.inOut',
     delayBefore: -0.03,
-    fadeDelay: 0.12,
-    strokeWidth: 4.4,
+    fadeDelay: 0.1,
+    strokeWidth: 3.4,
   },
   {
     id: 'stroke-s',
     label: 's',
     d: 'M 434 164 C 444 148, 456 144, 464 156 C 474 170, 482 194, 456 208 C 436 216, 424 204, 442 194 C 462 184, 482 170, 496 148',
-    duration: 0.38,
+    duration: 0.32,
     ease: 'power1.inOut',
     delayBefore: -0.03,
-    fadeDelay: 0.12,
-    strokeWidth: 4.4,
+    fadeDelay: 0.1,
+    strokeWidth: 3.4,
   },
   {
     id: 'stroke-h',
     label: 'h',
     d: 'M 496 148 C 516 106, 536 48, 518 40 C 500 32, 484 102, 482 210 C 482 194, 502 154, 524 156 C 542 158, 534 198, 550 204 C 572 212, 624 190, 684 164',
-    duration: 0.62,
+    duration: 0.52,
     ease: 'power2.out',
     delayBefore: -0.03,
-    fadeDelay: 0.15,
-    strokeWidth: 4.6,
+    fadeDelay: 0.12,
+    strokeWidth: 3.5,
   },
   {
     id: 'stroke-i-dot',
     label: 'i-dot',
     d: 'M 256 124 C 258 121, 263 120, 265 123',
-    duration: 0.12,
+    duration: 0.1,
     ease: 'power2.out',
-    delayBefore: 0.04,
-    fadeDelay: 0.1,
-    strokeWidth: 6.2,
+    delayBefore: 0.03,
+    fadeDelay: 0.08,
+    strokeWidth: 5.2,
   },
   {
     id: 'stroke-underline',
     label: 'underline',
     d: 'M 118 248 C 256 232, 454 220, 656 206 C 674 205, 646 216, 612 224',
-    duration: 0.44,
+    duration: 0.38,
     ease: 'power3.out',
-    delayBefore: 0.03,
-    fadeDelay: 0.12,
-    strokeWidth: 3.4,
+    delayBefore: 0.02,
+    fadeDelay: 0.1,
+    strokeWidth: 2.6,
   },
 ];
 
@@ -154,6 +154,8 @@ export function Preloader({ onComplete }: PreloaderProps = {}) {
   const svgRef = useRef<SVGSVGElement>(null);
   const strokeRefs = useRef<(SVGPathElement | null)[]>([]);
   const penTipRef = useRef<SVGCircleElement>(null);
+  const progressTrackRef = useRef<HTMLDivElement>(null);
+  const progressBarRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -221,7 +223,7 @@ export function Preloader({ onComplete }: PreloaderProps = {}) {
         gsap.set(path, {
           strokeDasharray: length,
           strokeDashoffset: length,
-          stroke: '#FFFFFF',
+          stroke: '#F4F4F4',
           opacity: 0,
         });
       });
@@ -242,19 +244,19 @@ export function Preloader({ onComplete }: PreloaderProps = {}) {
 
       // Subtle initial entrance of the signature canvas
       if (svgRef.current) {
-        gsap.set(svgRef.current, { scale: 0.98, opacity: 1 });
+        gsap.set(svgRef.current, { scale: 0.97, opacity: 1 });
         tl.to(
           svgRef.current,
           {
             scale: 1,
-            duration: 2.8,
+            duration: 2.2,
             ease: 'power1.out',
           },
           0
         );
       }
 
-      let cursorTime = 0.15;
+      let cursorTime = 0.12;
 
       SIGNATURE_STROKES.forEach((strokeConfig, index) => {
         const path = paths[index];
@@ -301,21 +303,41 @@ export function Preloader({ onComplete }: PreloaderProps = {}) {
           startTime
         );
 
-        // Gradually transition completed white ink strokes into soft translucent pink
-        // while keeping the signature crisp and legible
+        // Gradually transition completed white ink strokes into soft translucent teal/mint
+        // matching the portfolio's #2DD4BF accent & dark theme
         const strokeEndTime = startTime + strokeConfig.duration;
+        const isAccentStroke =
+          strokeConfig.id === 'stroke-underline' ||
+          strokeConfig.id === 'stroke-i-dot';
+
         tl.to(
           path,
           {
-            stroke: 'rgba(255, 196, 206, 0.76)',
-            duration: 0.55,
+            stroke: isAccentStroke
+              ? '#2DD4BF'
+              : 'rgba(244, 244, 244, 0.72)',
+            duration: 0.45,
             ease: 'sine.out',
           },
-          strokeEndTime - (strokeConfig.fadeDelay ?? 0.1)
+          strokeEndTime - (strokeConfig.fadeDelay ?? 0.08)
         );
 
         cursorTime = strokeEndTime;
       });
+
+      // Animate slim progress line synchronized with handwriting duration
+      if (progressBarRef.current) {
+        gsap.set(progressBarRef.current, { scaleX: 0, transformOrigin: 'left center' });
+        tl.to(
+          progressBarRef.current,
+          {
+            scaleX: 1,
+            duration: cursorTime,
+            ease: 'power1.inOut',
+          },
+          0.1
+        );
+      }
 
       // Hide pen tip glow when writing finishes
       if (penTipRef.current) {
@@ -324,27 +346,27 @@ export function Preloader({ onComplete }: PreloaderProps = {}) {
           {
             opacity: 0,
             scale: 0.4,
-            duration: 0.2,
+            duration: 0.18,
             ease: 'power2.out',
           },
           cursorTime
         );
       }
 
-      // Final crisp pulse of all strokes back to bright white/luminous rose before exit
+      // Final crisp pulse of all strokes to bright white + teal accent before exit
       tl.to(
-        paths,
+        paths.slice(0, -2),
         {
-          stroke: 'rgba(255, 232, 236, 0.94)',
-          duration: 0.32,
+          stroke: '#F4F4F4',
+          duration: 0.28,
           ease: 'power2.out',
-          stagger: 0.015,
+          stagger: 0.012,
         },
-        cursorTime + 0.04
+        cursorTime + 0.02
       );
 
       // Hold completed signature briefly, then trigger hero entrance & cinematic upward curtain exit
-      const exitStartTime = cursorTime + 0.42;
+      const exitStartTime = cursorTime + 0.35;
 
       tl.call(
         () => {
@@ -358,10 +380,23 @@ export function Preloader({ onComplete }: PreloaderProps = {}) {
         tl.to(
           svgRef.current,
           {
-            y: -28,
+            y: -18,
             opacity: 0,
-            duration: 0.55,
+            duration: 0.48,
             ease: 'power3.inOut',
+          },
+          exitStartTime
+        );
+      }
+
+      if (progressTrackRef.current) {
+        tl.to(
+          progressTrackRef.current,
+          {
+            y: -12,
+            opacity: 0,
+            duration: 0.38,
+            ease: 'power2.inOut',
           },
           exitStartTime
         );
@@ -371,10 +406,10 @@ export function Preloader({ onComplete }: PreloaderProps = {}) {
         overlayRef.current,
         {
           yPercent: -100,
-          duration: 0.88,
+          duration: 0.78,
           ease: 'expo.inOut',
         },
-        exitStartTime + 0.06
+        exitStartTime + 0.05
       );
     }, overlayRef);
 
@@ -393,15 +428,22 @@ export function Preloader({ onComplete }: PreloaderProps = {}) {
       role="status"
       aria-label="Loading Sailesh portfolio"
       aria-live="polite"
-      className="fixed inset-0 z-[2147483647] flex items-center justify-center bg-[#C90000] select-none pointer-events-auto overflow-hidden will-change-transform"
+      className="fixed inset-0 z-[2147483647] flex flex-col items-center justify-center bg-[#0F1012] select-none pointer-events-auto overflow-hidden will-change-transform border-b border-white/[0.06]"
     >
-      <div className="relative flex items-center justify-center w-[86vw] max-w-[560px] sm:w-[74vw] md:w-[64vw] lg:max-w-[640px] px-4">
+      {/* Subtle Ambient Teal Glow matching portfolio theme */}
+      <div
+        aria-hidden="true"
+        className="absolute w-[320px] h-[320px] rounded-full bg-[radial-gradient(circle_at_center,rgba(45,212,191,0.07)_0%,transparent_65%)] pointer-events-none"
+      />
+
+      {/* Compact, Balanced Signature Container */}
+      <div className="relative flex flex-col items-center justify-center w-[210px] sm:w-[250px] md:w-[280px]">
         <svg
           ref={svgRef}
           viewBox="30 15 680 255"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          className="w-full h-auto overflow-visible drop-shadow-[0_4px_24px_rgba(255,255,255,0.12)]"
+          className="w-full h-auto overflow-visible drop-shadow-[0_2px_16px_rgba(45,212,191,0.12)]"
           aria-hidden="true"
         >
           <defs>
@@ -430,24 +472,35 @@ export function Preloader({ onComplete }: PreloaderProps = {}) {
               data-letter={stroke.label}
               d={stroke.d}
               fill="none"
-              stroke="#FFFFFF"
-              strokeWidth={stroke.strokeWidth ?? 4.5}
+              stroke="#F4F4F4"
+              strokeWidth={stroke.strokeWidth ?? 3.5}
               strokeLinecap="round"
               strokeLinejoin="round"
             />
           ))}
 
-          {/* Subtle glowing nib point following active pen trajectory */}
+          {/* Glowing teal nib point following active pen trajectory */}
           <circle
             ref={penTipRef}
             cx="152"
             cy="108"
             r="3.2"
-            fill="#FFFFFF"
+            fill="#2DD4BF"
             filter="url(#signature-pen-glow)"
             className="pointer-events-none"
           />
         </svg>
+
+        {/* Minimal Theme-Matched Progress Line under Signature */}
+        <div
+          ref={progressTrackRef}
+          className="mt-4 h-[2px] w-[130px] sm:w-[150px] rounded-full bg-[#222327] overflow-hidden"
+        >
+          <div
+            ref={progressBarRef}
+            className="h-full w-full rounded-full bg-gradient-to-r from-teal-500/40 via-[#2DD4BF] to-[#2DD4BF] shadow-[0_0_8px_rgba(45,212,191,0.6)]"
+          />
+        </div>
       </div>
     </div>,
     document.body
