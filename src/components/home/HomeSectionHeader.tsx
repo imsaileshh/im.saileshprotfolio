@@ -30,7 +30,7 @@ export function HomeSectionHeader({
   const isCompactHeading = isPersonal || heading.length > 12;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 sm:gap-y-2.5 mb-4 sm:mb-5 md:mb-10 w-full">
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 sm:gap-y-2.5 mb-7 sm:mb-9 md:mb-12 lg:mb-14 w-full">
       {/* ── Left: Section Icon Box + Heading (Never Truncated) ── */}
       <div className="flex items-center gap-2.5 sm:gap-3 md:gap-4 min-w-0">
         <div className="flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 md:w-12 md:h-12 rounded-[10px] sm:rounded-[12px] md:rounded-[14px] bg-[var(--card)] border border-border-subtle text-accent shadow-xs shrink-0">
