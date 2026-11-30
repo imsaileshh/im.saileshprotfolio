@@ -193,7 +193,7 @@ export function Preloader({ onComplete }: PreloaderProps = {}) {
         gsap.set(path, {
           strokeDasharray: length,
           strokeDashoffset: length,
-          stroke: '#FFFFFF',
+          stroke: '#2DD4BF',
           opacity: 0,
         });
       });
@@ -305,14 +305,14 @@ export function Preloader({ onComplete }: PreloaderProps = {}) {
           className="w-full h-auto overflow-visible"
           aria-hidden="true"
         >
-          {/* 1. Translucent Base Track (Unwritten letters visible at ~28% opacity like reference) */}
+          {/* 1. Translucent Base Track (Unwritten letters visible at ~26% opacity like reference) */}
           <g opacity="0.26">
             {SIGNATURE_STROKES.map((stroke) => (
               <path
                 key={`base-${stroke.id}`}
                 d={stroke.d}
                 fill="none"
-                stroke="#FFFFFF"
+                stroke="#2DD4BF"
                 strokeWidth={stroke.strokeWidth ?? 4.5}
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -320,7 +320,7 @@ export function Preloader({ onComplete }: PreloaderProps = {}) {
             ))}
           </g>
 
-          {/* 2. Solid White Animated Ink Layer (Fills letter by letter in writing order) */}
+          {/* 2. Solid Green/Teal Animated Ink Layer (Fills letter by letter in writing order) */}
           <g>
             {SIGNATURE_STROKES.map((stroke, idx) => (
               <path
@@ -332,7 +332,7 @@ export function Preloader({ onComplete }: PreloaderProps = {}) {
                 data-letter={stroke.label}
                 d={stroke.d}
                 fill="none"
-                stroke="#FFFFFF"
+                stroke="#2DD4BF"
                 strokeWidth={stroke.strokeWidth ?? 4.5}
                 strokeLinecap="round"
                 strokeLinejoin="round"
