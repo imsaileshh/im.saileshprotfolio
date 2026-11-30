@@ -320,14 +320,14 @@ export function SpecializingInSection({ config, className = '' }: SpecializingIn
   return (
     <div className={`w-full flex flex-col items-start ${className}`}>
       {/* ── Section Label ── */}
-      <div className="mb-3 sm:mb-3.5">
-        <span className="font-helvetica text-[10px] sm:text-[11px] font-semibold text-[var(--text-muted)] tracking-[0.16em] uppercase select-none">
+      <div className="mb-3.5 sm:mb-4">
+        <span className="font-helvetica text-[11px] sm:text-[12px] font-semibold text-[var(--text-muted)] tracking-[0.16em] uppercase select-none">
           {title}
         </span>
       </div>
 
       {/* ── Wordmark Skills: Natural horizontal flex-wrap layout (<768px & desktop) ── */}
-      <div className="flex flex-wrap items-center gap-x-5 sm:gap-x-6 md:gap-x-7 gap-y-3 sm:gap-y-3.5 w-full max-w-[520px]">
+      <div className="flex flex-wrap items-center gap-x-5 sm:gap-x-6 md:gap-x-7 gap-y-3.5 sm:gap-y-4 w-full max-w-[560px]">
         {activeSkills.map((skill) => {
           const preset = getSkillTypographyPreset(skill.name);
           const fontFamily = skill.fontFamily || preset.fontFamily;
