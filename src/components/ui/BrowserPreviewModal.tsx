@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ArrowUpRight, 
@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { createPortal } from 'react-dom';
+import { useIframePreview } from '@/hooks/useIframePreview';
 
 export interface BrowserPreviewModalProps {
   isOpen: boolean;
@@ -25,12 +26,6 @@ export function BrowserPreviewModal({
   title,
   url,
 }: BrowserPreviewModalProps) {
-  const [iframeKey, setIframeKey] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
-  const [hasError, setHasError] = useState(false);
-  const scrollPositionRef = useRef<number>(0);
-  const progressBarRef = useRef<HTMLDivElement>(null);
-  const progressTimersRef = useRef<NodeJS.Timeout[]>([]);
 
   const normalizedLiveUrl = (() => {
     if (!url) return '';
@@ -54,77 +49,27 @@ export function BrowserPreviewModal({
     }
   })();
 
-  const clearProgressTimers = useCallback(() => {
-    progressTimersRef.current.forEach((t) => clearTimeout(t));
-    progressTimersRef.current = [];
-  }, []);
-
-  const setBarTransform = useCallback((scale: number, opacity: number = 1) => {
-    if (progressBarRef.current) {
-      progressBarRef.current.style.opacity = `${opacity}`;
-      progressBarRef.current.style.transform = `scaleX(${scale})`;
-    }
-  }, []);
-
-  const startProgressSimulation = useCallback(() => {
-    clearProgressTimers();
-    setBarTransform(0, 1);
-
-    const t1 = setTimeout(() => setBarTransform(0.3, 1), 60);
-    const t2 = setTimeout(() => setBarTransform(0.65, 1), 350);
-    const t3 = setTimeout(() => setBarTransform(0.85, 1), 850);
-
-    progressTimersRef.current = [t1, t2, t3];
-  }, [clearProgressTimers, setBarTransform]);
-
-  const finishProgress = useCallback(() => {
-    clearProgressTimers();
-    setBarTransform(1, 1);
-
-    const tFade = setTimeout(() => {
-      setBarTransform(1, 0);
-      setIsLoading(false);
-    }, 200);
-
-    progressTimersRef.current = [tFade];
-  }, [clearProgressTimers, setBarTransform]);
+  const { iframeKey, isLoading, hasError, progressBarRef, refresh, finish } =
+    useIframePreview(isOpen, normalizedLiveUrl);
 
   useEffect(() => {
     if (!isOpen) return;
 
-    scrollPositionRef.current = window.scrollY;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-
-    const originalOverflow = document.body.style.overflow;
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-
-    setIsLoading(true);
-    setHasError(false);
-    startProgressSimulation();
-
-    const iframeTimeout = setTimeout(() => {
-      if (isLoading) {
-        setHasError(true);
-        finishProgress();
-      }
-    }, 6000);
-
     return () => {
-      clearTimeout(iframeTimeout);
-      clearProgressTimers();
-      window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = originalOverflow;
-      window.scrollTo(0, scrollPositionRef.current);
+      document.body.style.overflow = previousOverflow;
     };
-  }, [isOpen, onClose, startProgressSimulation, finishProgress, clearProgressTimers, isLoading]);
+  }, [isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
   if (!isOpen) return null;
 
   const modalContent = (
@@ -161,12 +106,7 @@ export function BrowserPreviewModal({
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
-                onClick={() => {
-                  setIsLoading(true);
-                  setHasError(false);
-                  startProgressSimulation();
-                  setIframeKey((k) => k + 1);
-                }}
+                onClick={refresh}
                 title="Reload Preview"
                 className="p-1.5 rounded-lg text-zinc-400 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
               >
@@ -233,14 +173,11 @@ export function BrowserPreviewModal({
           <div className="min-h-0 flex-1 w-full h-full relative bg-[#090a0d] flex flex-col overflow-hidden">
             {!hasError ? (
               <iframe
-                key={iframeKey}
+                key={`${normalizedLiveUrl}:${iframeKey}`}
                 src={normalizedLiveUrl}
                 title={title || 'Preview'}
-                onLoad={() => finishProgress()}
-                onError={() => {
-                  setHasError(true);
-                  finishProgress();
-                }}
+                onLoad={() => finish(false)}
+                onError={() => finish(true)}
                 className="w-full h-full flex-1 border-0 bg-white"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
@@ -255,7 +192,7 @@ export function BrowserPreviewModal({
                   Embedded viewing unavailable
                 </h3>
                 <p className="text-xs sm:text-sm text-zinc-400 max-w-sm mb-6 leading-relaxed">
-                  This website restricts direct iframe embedding via security policies (<code className="text-zinc-300 font-mono text-[11px]">X-Frame-Options</code>).
+                  The preview could not load. Try Reload or open the site in a new tab.
                 </p>
                 <a
                   href={normalizedLiveUrl}
