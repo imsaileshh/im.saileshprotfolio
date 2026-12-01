@@ -40,11 +40,11 @@ export function Sidebar({
   };
   const desktopContent = (
     <div className="relative h-full w-full">
-      {/* Clipped Container for Background and Layout */}
-      <div className="sidebar-island absolute inset-0 overflow-hidden rounded-[20px] bg-[var(--sidebar)] flex flex-col transition-colors duration-200">
+      {/* Container for Background and Layout (overflow-visible so collapsed hover tooltips break out cleanly) */}
+      <div className="sidebar-island absolute inset-0 overflow-visible rounded-[20px] bg-[var(--sidebar)] flex flex-col transition-colors duration-200">
         
         {/* Profile Header (sidebar-header) */}
-        <div className={`sidebar-header relative shrink-0 pt-7 pb-8 ${isCollapsed ? 'flex justify-center px-0' : 'px-6'}`}>
+        <div className={`sidebar-header relative shrink-0 pt-7 pb-8 overflow-hidden rounded-t-[20px] ${isCollapsed ? 'flex justify-center px-0' : 'px-6'}`}>
           <Link
             href="/"
             aria-label="Sailesh P. Home"
@@ -92,7 +92,7 @@ export function Sidebar({
       </div>
 
       {/* Navigation (sidebar-nav) */}
-      <div className={`sidebar-nav flex-1 min-h-0 pt-2 pb-1 flex flex-col justify-start overflow-hidden ${isCollapsed ? 'px-2' : 'px-6'}`}>
+      <div className={`sidebar-nav flex-1 min-h-0 pt-2 pb-1 flex flex-col justify-start overflow-visible ${isCollapsed ? 'px-2' : 'px-6'}`}>
         <nav className="flex flex-col gap-1.5" style={{ gap: '6px' }}>
           {navigation.map((link) => {
             // Exact match for home, sub-paths for others
@@ -137,7 +137,7 @@ export function Sidebar({
                   </AnimatePresence>
                 </Link>
                 {isCollapsed && (
-                  <div className="sidebar-tooltip absolute left-[calc(100%+8px)] top-1/2 -translate-y-1/2 bg-foreground text-[var(--bg)] text-[11px] font-medium px-2.5 py-1.5 rounded opacity-0 -translate-x-1 group-hover/nav-tooltip:opacity-100 group-hover/nav-tooltip:translate-x-0 transition-all duration-200 pointer-events-none whitespace-nowrap z-50">
+                  <div className="sidebar-tooltip absolute left-[calc(100%+14px)] top-1/2 -translate-y-1/2 bg-foreground text-[var(--card)] dark:text-[var(--bg)] text-[11.5px] font-medium px-2.5 py-1.5 rounded-lg shadow-md opacity-0 -translate-x-1 group-hover/nav-tooltip:opacity-100 group-hover/nav-tooltip:translate-x-0 transition-all duration-150 pointer-events-none whitespace-nowrap z-[120]">
                     {link.label}
                   </div>
                 )}
@@ -171,7 +171,7 @@ export function Sidebar({
               </AnimatePresence>
             </button>
             {isCollapsed && (
-              <div className="sidebar-tooltip absolute left-[calc(100%+8px)] top-1/2 -translate-y-1/2 bg-foreground text-[var(--bg)] text-[11px] font-medium px-2.5 py-1.5 rounded opacity-0 -translate-x-1 group-hover/nav-tooltip:opacity-100 group-hover/nav-tooltip:translate-x-0 transition-all duration-200 pointer-events-none whitespace-nowrap z-50">
+              <div className="sidebar-tooltip absolute left-[calc(100%+14px)] top-1/2 -translate-y-1/2 bg-foreground text-[var(--card)] dark:text-[var(--bg)] text-[11.5px] font-medium px-2.5 py-1.5 rounded-lg shadow-md opacity-0 -translate-x-1 group-hover/nav-tooltip:opacity-100 group-hover/nav-tooltip:translate-x-0 transition-all duration-150 pointer-events-none whitespace-nowrap z-[120]">
                 Resume
               </div>
             )}
@@ -190,13 +190,13 @@ export function Sidebar({
                   setShowSocials(!showSocials);
                 }}
                 aria-label="Toggle Socials"
-                className={`w-[38px] h-[38px] flex items-center justify-center rounded-xl bg-[var(--card)] border border-border-subtle text-muted hover:text-foreground hover:bg-border-subtle hover:border-muted/50 transition-all duration-300 shadow-[0_4px_16px_rgba(0,0,0,0.15)] relative z-[110] ${showSocials ? 'bg-border-subtle/50 text-foreground shadow-[0_0_12px_rgba(0,0,0,0.05)]' : ''}`}
+                className={`w-[38px] h-[38px] flex items-center justify-center rounded-xl bg-[var(--card)] border border-border-subtle text-muted hover:text-foreground hover:bg-[var(--nav-hover)] hover:border-accent/40 transition-all duration-200 shadow-xs dark:shadow-[0_4px_16px_rgba(0,0,0,0.15)] cursor-pointer relative z-[110] ${showSocials ? 'bg-[var(--nav-active)] text-foreground border-accent/40' : ''}`}
               >
-                <MoreHorizontal size={16} className={`transition-transform duration-300 ${showSocials ? 'scale-90 opacity-80' : 'opacity-70 group-hover/tooltip:opacity-100'}`} />
+                <MoreHorizontal size={16} className={`transition-transform duration-300 ${showSocials ? 'scale-90 opacity-90' : 'opacity-75 group-hover/tooltip:opacity-100'}`} />
               </button>
               
               {!showSocials && (
-                <div className="sidebar-tooltip absolute top-1/2 -translate-y-1/2 left-[calc(100%+16px)] bg-foreground text-[var(--bg)] text-[10px] font-medium px-2 py-1 rounded opacity-0 -translate-x-1 group-hover/tooltip:opacity-100 group-hover/tooltip:translate-x-0 transition-all duration-200 pointer-events-none whitespace-nowrap z-[110]">
+                <div className="sidebar-tooltip absolute top-1/2 -translate-y-1/2 left-[calc(100%+20px)] bg-foreground text-[var(--card)] dark:text-[var(--bg)] text-[11px] font-medium px-2.5 py-1.5 rounded-lg shadow-md opacity-0 -translate-x-1 group-hover/tooltip:opacity-100 group-hover/tooltip:translate-x-0 transition-all duration-150 pointer-events-none whitespace-nowrap z-[120]">
                   Socials
                 </div>
               )}
@@ -209,11 +209,11 @@ export function Sidebar({
                     if (onToggleCollapse) onToggleCollapse();
                   }}
                   aria-label="Expand Sidebar"
-                  className="w-[32px] h-[32px] flex items-center justify-center rounded-xl bg-transparent border border-transparent text-muted hover:text-foreground hover:bg-border-subtle transition-all duration-300"
+                  className="w-[34px] h-[34px] flex items-center justify-center rounded-xl bg-transparent border border-transparent text-muted hover:text-foreground hover:bg-[var(--nav-hover)] transition-all duration-200 cursor-pointer"
                 >
-                  <PanelLeftOpen size={16} className="opacity-70 group-hover/tooltip:opacity-100 transition-opacity" />
+                  <PanelLeftOpen size={16} className="opacity-75 group-hover/tooltip:opacity-100 transition-opacity" />
                 </button>
-                <div className="sidebar-tooltip absolute top-1/2 -translate-y-1/2 left-[calc(100%+16px)] bg-foreground text-[var(--bg)] text-[10px] font-medium px-2 py-1 rounded opacity-0 -translate-x-1 group-hover/tooltip:opacity-100 group-hover/tooltip:translate-x-0 transition-all duration-200 pointer-events-none whitespace-nowrap z-50">
+                <div className="sidebar-tooltip absolute top-1/2 -translate-y-1/2 left-[calc(100%+22px)] bg-foreground text-[var(--card)] dark:text-[var(--bg)] text-[11px] font-medium px-2.5 py-1.5 rounded-lg shadow-md opacity-0 -translate-x-1 group-hover/tooltip:opacity-100 group-hover/tooltip:translate-x-0 transition-all duration-150 pointer-events-none whitespace-nowrap z-[120]">
                   Expand
                 </div>
               </div>
@@ -231,11 +231,11 @@ export function Sidebar({
                       if (onToggleCollapse) onToggleCollapse();
                     }}
                     aria-label="Collapse Sidebar"
-                    className="w-[28px] h-[28px] flex items-center justify-center rounded-lg bg-transparent text-muted hover:text-foreground hover:bg-border-subtle transition-all duration-300"
+                    className="w-[28px] h-[28px] flex items-center justify-center rounded-lg bg-transparent text-muted hover:text-foreground hover:bg-[var(--nav-hover)] transition-all duration-200 cursor-pointer"
                   >
-                    <PanelLeftClose size={15} className="opacity-70 group-hover/tooltip:opacity-100 transition-opacity" />
+                    <PanelLeftClose size={15} className="opacity-75 group-hover/tooltip:opacity-100 transition-opacity" />
                   </button>
-                  <div className="sidebar-tooltip absolute bottom-[calc(100%+8px)] right-0 bg-foreground text-[var(--bg)] text-[10px] font-medium px-2 py-1 rounded opacity-0 translate-y-1 group-hover/tooltip:opacity-100 group-hover/tooltip:translate-y-0 transition-all duration-200 pointer-events-none whitespace-nowrap z-50">
+                  <div className="sidebar-tooltip absolute bottom-[calc(100%+8px)] right-0 bg-foreground text-[var(--card)] dark:text-[var(--bg)] text-[10.5px] font-medium px-2 py-1 rounded-md shadow-md opacity-0 translate-y-1 group-hover/tooltip:opacity-100 group-hover/tooltip:translate-y-0 transition-all duration-150 pointer-events-none whitespace-nowrap z-[120]">
                     Collapse
                   </div>
                 </div>
@@ -250,13 +250,13 @@ export function Sidebar({
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ duration: 0.25, delay: i * 0.03 }}
-                  className="w-8 h-8 flex shrink-0 items-center justify-center bg-transparent text-[var(--text-muted)] hover:text-foreground transition-all duration-200 group relative focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className="w-8 h-8 flex shrink-0 items-center justify-center rounded-lg bg-transparent text-[var(--text-muted)] hover:text-foreground hover:bg-[var(--nav-hover)] transition-all duration-200 group relative focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   aria-label={social.label}
                 >
                   <social.icon size={18} className="opacity-80 group-hover:opacity-100 group-hover:-translate-y-0.5 transition-all duration-200" />
                   
                   {/* Tooltip for social icons */}
-                  <div className="sidebar-tooltip absolute bottom-[calc(100%+12px)] left-1/2 -translate-x-1/2 bg-foreground text-[var(--bg)] text-[10px] font-medium px-2 py-1 rounded opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 pointer-events-none whitespace-nowrap z-[60]">
+                  <div className="sidebar-tooltip absolute bottom-[calc(100%+10px)] left-1/2 -translate-x-1/2 bg-foreground text-[var(--card)] dark:text-[var(--bg)] text-[10.5px] font-medium px-2 py-1 rounded-md shadow-md opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-150 pointer-events-none whitespace-nowrap z-[120]">
                     {social.label}
                   </div>
                 </motion.a>

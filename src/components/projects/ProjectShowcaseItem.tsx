@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { ProjectCover } from '@/components/projects/ProjectCover';
+import { getTechLogo } from '@/lib/stack/tech-logos';
 
 export interface ShowcaseProjectItem {
   id: string;
@@ -45,6 +46,15 @@ export function ProjectShowcaseItem({
   const displayCategory =
     project.category || (isPersonal ? 'Personal Project' : 'Website Project');
 
+  const techList = (
+    project.technologies && project.technologies.length > 0
+      ? project.technologies
+      : project.tags
+  )?.filter((t): t is string => Boolean(t && t.trim())) ?? [];
+
+  const visibleTech = techList.slice(0, 4);
+  const extraTechCount = techList.length - visibleTech.length;
+
   return (
     <article className="relative -ml-px -mt-px border border-[var(--grid-border)] bg-[var(--card)] dark:bg-[var(--panel)] transition-colors duration-200 hover:bg-[var(--card-hover)] dark:hover:bg-foreground/[0.015]">
       <Link
@@ -71,9 +81,54 @@ export function ProjectShowcaseItem({
 
         {/* Short Description */}
         {project.description && (
-          <p className="text-[13.5px] sm:text-[14px] leading-[1.6] text-[var(--text-secondary)] font-normal line-clamp-4 mb-6">
+          <p
+            className={`text-[13.5px] sm:text-[14px] leading-[1.6] text-[var(--text-secondary)] font-normal line-clamp-3 ${
+              visibleTech.length > 0 ? 'mb-4' : 'mb-6'
+            }`}
+          >
             {project.description}
           </p>
+        )}
+
+        {/* Skills / Tech Stack Chips (e.g. Next.js, React, Tailwind CSS, Figma) */}
+        {visibleTech.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 mb-5">
+            {visibleTech.map((tech) => {
+              const logo = getTechLogo(tech);
+
+              return (
+                <span
+                  key={tech}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[var(--grid-border)] bg-[var(--panel)] dark:bg-white/[0.03] text-[11px] font-mono text-[var(--text-secondary)] leading-none select-none"
+                >
+                  {logo && (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={logo.url}
+                      alt=""
+                      width={12}
+                      height={12}
+                      loading="lazy"
+                      decoding="async"
+                      aria-hidden="true"
+                      data-tech-logo={logo.filter ? 'mono' : undefined}
+                      className="w-3 h-3 object-contain shrink-0"
+                      style={logo.filter ? { filter: logo.filter } : undefined}
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                      }}
+                    />
+                  )}
+                  <span className="truncate max-w-[120px]">{tech}</span>
+                </span>
+              );
+            })}
+            {extraTechCount > 0 && (
+              <span className="inline-flex items-center px-2 py-1 rounded-md border border-[var(--grid-border)] bg-[var(--panel)] dark:bg-white/[0.03] text-[10.5px] font-mono text-muted leading-none select-none">
+                +{extraTechCount}
+              </span>
+            )}
+          </div>
         )}
 
         {/* Bottom-Aligned Category Pill + View Action Button */}

@@ -68,7 +68,7 @@
   --border: rgba(255, 255, 255, 0.07);
   --grid-border: #27282D;
   --nav-active: #1E2024;
-  --nav-hover: rgba(255, 255, 255, 0.05);
+  --nav-hover: rgba(255, 255, 255, 0.075);
   --accent: #2DD4BF;
   --accent-foreground: #111214;
   --tag-bg: rgba(45, 212, 191, 0.08);
@@ -106,7 +106,7 @@
   --border: #E4E4E7;
   --grid-border: #E4E4E7;
   --nav-active: #FFFFFF;
-  --nav-hover: rgba(15, 23, 42, 0.045);
+  --nav-hover: rgba(15, 23, 42, 0.06);
   --accent: #0F9488;
   --accent-foreground: #FFFFFF;
   --tag-bg: #F0FDFA;
@@ -338,7 +338,7 @@ html[data-theme-printing] *::after {
   box-shadow: none !important;
 }
 
-@media (hover: none) {
+@media (any-hover: none) {
   .sidebar-tooltip {
     display: none !important;
   }

@@ -81,6 +81,7 @@ export function WorkCard({
                     alt=""
                     width={11}
                     height={11}
+                    data-tech-logo={logo.filter ? 'mono' : undefined}
                     className="w-2.5 h-2.5 object-contain shrink-0"
                     style={logo.filter ? { filter: logo.filter } : undefined}
                   />
