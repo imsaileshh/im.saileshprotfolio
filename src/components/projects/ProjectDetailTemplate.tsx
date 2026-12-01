@@ -194,6 +194,7 @@ export function ProjectDetailTemplate({
                           alt=""
                           width={14}
                           height={14}
+                          data-tech-logo={logo.filter ? 'mono' : undefined}
                           className="w-3.5 h-3.5 object-contain"
                           style={logo.filter ? { filter: logo.filter } : undefined}
                           loading="eager"
@@ -215,7 +216,7 @@ export function ProjectDetailTemplate({
                   type="button"
                   id="view-case-study-hero-cta"
                   onClick={() => setIsCaseStudyOpen(true)}
-                  className="group inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg bg-accent text-[#0e1015] font-semibold text-sm hover:brightness-110 active:scale-[0.98] transition-all shadow-sm cursor-pointer select-none"
+                  className="group inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg bg-accent text-[var(--accent-foreground)] font-semibold text-sm hover:brightness-110 active:scale-[0.98] transition-all shadow-sm cursor-pointer select-none"
                 >
                   <span>View Case Study</span>
                   <ArrowRight size={15} className="transition-transform duration-200 group-hover:translate-x-0.5" />

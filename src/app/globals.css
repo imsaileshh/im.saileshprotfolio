@@ -15,7 +15,13 @@
   --color-border-subtle: var(--border);
   --color-border: var(--border);
   --color-nav-active: var(--nav-active);
+  --color-nav-hover: var(--nav-hover);
   --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-card-hover: var(--card-hover);
+  --color-skeleton: var(--skeleton);
+  --color-skeleton-strong: var(--skeleton-strong);
+  --color-skeleton-border: var(--skeleton-border);
   --color-tag-bg: var(--tag-bg);
   --color-tag-text: var(--tag-text);
   --color-tag-border: var(--tag-border);
@@ -53,6 +59,7 @@
   --panel: #191A1D;
   --surface: #191A1D;
   --card: #222327;
+  --card-hover: #27292E;
   --text: #F4F4F4;
   --text-primary: #F4F4F4;
   --text-secondary: #A1A1AA;
@@ -61,10 +68,15 @@
   --border: rgba(255, 255, 255, 0.07);
   --grid-border: #27282D;
   --nav-active: #1E2024;
+  --nav-hover: rgba(255, 255, 255, 0.05);
   --accent: #2DD4BF;
+  --accent-foreground: #111214;
   --tag-bg: rgba(45, 212, 191, 0.08);
   --tag-text: #2DD4BF;
   --tag-border: rgba(45, 212, 191, 0.2);
+  --skeleton: rgba(255, 255, 255, 0.05);
+  --skeleton-strong: rgba(255, 255, 255, 0.08);
+  --skeleton-border: rgba(255, 255, 255, 0.06);
 
   --case-bg: #050505;
   --case-card: #07080a;
@@ -82,9 +94,10 @@
   --bg: #F8F9FA;
   --background: #F8F9FA;
   --sidebar: #F8F9FA;
-  --panel: #FFFFFF;
+  --panel: #F8F9FA;
   --surface: #FFFFFF;
   --card: #FFFFFF;
+  --card-hover: #FCFCFD;
   --text: #171717;
   --text-primary: #171717;
   --text-secondary: #52525B;
@@ -92,11 +105,16 @@
   --muted: #71717A;
   --border: #E4E4E7;
   --grid-border: #E4E4E7;
-  --nav-active: #E4E4E7;
+  --nav-active: #FFFFFF;
+  --nav-hover: rgba(15, 23, 42, 0.045);
   --accent: #0F9488;
+  --accent-foreground: #FFFFFF;
   --tag-bg: #F0FDFA;
   --tag-text: #0F766E;
   --tag-border: #99F6E4;
+  --skeleton: rgba(15, 23, 42, 0.055);
+  --skeleton-strong: rgba(15, 23, 42, 0.09);
+  --skeleton-border: rgba(15, 23, 42, 0.08);
 
   --case-bg: #F8F9FA;
   --case-card: #FFFFFF;
@@ -174,7 +192,7 @@ body {
 
 ::selection {
   background: var(--accent);
-  color: #111111;
+  color: var(--accent-foreground);
 }
 
 /* Custom Utilities */
@@ -196,6 +214,24 @@ body {
   display: none;
 }
 
+/* Hide native scrollbars while preserving touch/trackpad scrolling */
+.scrollbar-hide,
+.no-scrollbar,
+.scrollbar-hidden,
+.scrollbar-none {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+
+.scrollbar-hide::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar,
+.scrollbar-hidden::-webkit-scrollbar,
+.scrollbar-none::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
 [data-theme] body,
 [data-theme] .sidebar,
 [data-theme] .main-panel {
@@ -209,6 +245,11 @@ body {
   background-color: var(--b-lbg) !important;
   border-color: var(--b-lbr) !important;
   color: var(--b-ltx) !important;
+}
+
+/* Monochrome black SVGs inverted for dark mode should render native dark ink in light mode */
+[data-theme='light'] [data-tech-logo='mono'] {
+  filter: none !important;
 }
 
 /* ── Sidebar Floating Island Theme Styles ─────────────────────────────────── */

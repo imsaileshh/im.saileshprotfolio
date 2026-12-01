@@ -46,13 +46,13 @@ export function ProjectShowcaseItem({
     project.category || (isPersonal ? 'Personal Project' : 'Website Project');
 
   return (
-    <article className="relative -ml-px -mt-px border border-[var(--grid-border)] bg-[var(--panel)] transition-colors duration-200 hover:bg-foreground/[0.015]">
+    <article className="relative -ml-px -mt-px border border-[var(--grid-border)] bg-[var(--card)] dark:bg-[var(--panel)] transition-colors duration-200 hover:bg-[var(--card-hover)] dark:hover:bg-foreground/[0.015]">
       <Link
         href={detailHref}
         className="group flex flex-col h-full p-5 sm:p-6 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
       >
         {/* Top Cover Thumbnail */}
-        <div className="relative w-full mb-5 overflow-hidden rounded-[12px] border border-border/60 bg-[var(--card)]">
+        <div className="relative w-full mb-5 overflow-hidden rounded-[12px] border border-border/70 bg-[var(--panel)] dark:bg-[var(--card)]">
           <ProjectCover
             src={project.coverUrl}
             alt={project.title}

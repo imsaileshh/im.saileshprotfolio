@@ -63,7 +63,7 @@ export function AboutHero({ data }: { data?: AboutHeroData | null }) {
 
         {/* RIGHT SIDE (Premium Profile Frame) */}
         <div className="flex flex-col gap-4 lg:w-[320px] shrink-0 mx-auto lg:mx-0 w-full max-w-[340px]">
-          <div className="group relative w-full aspect-[4/5] rounded-[18px] border border-border-subtle bg-[var(--sidebar)] overflow-hidden transition-all duration-500 hover:-translate-y-2 shadow-sm hover:shadow-[0_10px_40px_rgba(var(--accent-rgb),0.08)] cursor-default">
+          <div className="group relative w-full aspect-[4/5] rounded-[18px] border border-border-subtle bg-[var(--card)] overflow-hidden transition-all duration-500 hover:-translate-y-2 shadow-sm hover:shadow-[0_10px_40px_rgba(var(--accent-rgb),0.08)] cursor-default">
             <Image 
               src="/images/profile/IMG_0871.jpg"
               alt="Sailesh P"

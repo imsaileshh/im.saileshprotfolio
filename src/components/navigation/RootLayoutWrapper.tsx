@@ -130,7 +130,7 @@ export function RootLayoutWrapper({ children }: { children: React.ReactNode }) {
           <div data-intro-hero="cta" className="fixed md:absolute bottom-24 md:bottom-5 lg:bottom-6 right-4 md:right-5 lg:right-6 z-50">
             <button
               onClick={() => window.dispatchEvent(new CustomEvent('open-hire-me'))}
-              className="flex items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full bg-accent text-[#111214] shadow-[0_8px_28px_rgba(45,212,191,0.25)] hover:scale-105 active:scale-95 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
+              className="flex items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full bg-accent text-[var(--accent-foreground)] shadow-[0_8px_24px_rgba(15,148,136,0.28)] dark:shadow-[0_8px_28px_rgba(45,212,191,0.25)] hover:scale-105 active:scale-95 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
               aria-label="Contact Me"
             >
               <MessageCircle size={22} strokeWidth={2.5} className="md:w-6 md:h-6" />

@@ -49,11 +49,11 @@ export function ProjectCover({
 
   return (
     <div
-      className={`relative w-full overflow-hidden rounded-xl bg-zinc-900/90 ${aspectClass} ${className}`.trim()}
+      className={`relative w-full overflow-hidden rounded-xl bg-[var(--panel)] dark:bg-zinc-900/90 ${aspectClass} ${className}`.trim()}
     >
       {/* Subtle skeleton placeholder to eliminate layout shift */}
       <div
-        className={`absolute inset-0 bg-gradient-to-tr from-[#121316] via-[#1a1b20] to-[#121316] transition-opacity duration-300 pointer-events-none ${
+        className={`absolute inset-0 bg-gradient-to-tr from-zinc-200/70 via-zinc-100 to-zinc-200/70 dark:from-[#121316] dark:via-[#1a1b20] dark:to-[#121316] transition-opacity duration-300 pointer-events-none ${
           isLoaded ? 'opacity-0' : 'opacity-100 animate-pulse'
         }`}
         aria-hidden="true"

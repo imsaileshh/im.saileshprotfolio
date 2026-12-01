@@ -27,7 +27,7 @@ export const TECH_LOGOS: Record<string, TechLogoEntry> = {
   // ── Frontend ─────────────────────────────────────────────────────────────
   react:            { url: `${B}/react/react-original.svg` },
   reactjs:          { url: `${B}/react/react-original.svg` },
-  nextjs:           { url: `${B}/nextjs/nextjs-original.svg`, filter: WHITE },
+  nextjs:           { url: `${B}/nextjs/nextjs-original.svg`, filter: 'invert(1)' },
   typescript:       { url: `${B}/typescript/typescript-original.svg` },
   javascript:       { url: `${B}/javascript/javascript-original.svg` },
   tailwindcss:      { url: `${B}/tailwindcss/tailwindcss-original.svg` },

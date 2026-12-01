@@ -33,7 +33,7 @@ export function AboutBento({ data }: { data?: any[] }) {
         {passions.map((passion, i) => (
           <StaggerItem key={i} className={colSpans[i % colSpans.length]}>
             <motion.div 
-              className="group flex flex-col p-6 rounded-2xl bg-[var(--sidebar)] border border-border-subtle h-full min-h-[140px] md:min-h-[160px] overflow-hidden transition-all duration-300 hover:bg-[var(--card)] hover:border-muted/30 justify-center"
+              className="group flex flex-col p-6 rounded-2xl bg-[var(--card)] border border-border-subtle h-full min-h-[140px] md:min-h-[160px] overflow-hidden transition-all duration-300 hover:bg-[var(--card-hover)] hover:border-muted/30 shadow-2xs dark:shadow-none justify-center"
             >
               <div className="flex flex-col gap-1 transition-transform duration-300 group-hover:-translate-y-[2px]">
                 <h3 className="text-[13px] md:text-[14px] font-mono tracking-wide text-foreground group-hover:text-accent transition-colors duration-300">

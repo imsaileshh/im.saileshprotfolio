@@ -15,7 +15,7 @@ export function ThemeToggle() {
   }, []);
 
   if (!mounted) {
-    return <div className="w-8 h-8 rounded-full border border-border-subtle bg-transparent" />; // Placeholder
+    return <div className="w-8 h-8 rounded-full border border-border-subtle bg-[var(--card)]/80 dark:bg-transparent" />; // Placeholder
   }
 
   const isDark = theme === 'dark';
@@ -23,7 +23,7 @@ export function ThemeToggle() {
   return (
     <button
       onClick={() => setTheme(isDark ? 'light' : 'dark')}
-      className="flex items-center justify-center w-8 h-8 rounded-full border border-border-subtle hover:bg-border-subtle/30 transition-colors text-muted hover:text-foreground"
+      className="flex items-center justify-center w-8 h-8 rounded-full border border-border-subtle bg-[var(--card)]/85 dark:bg-transparent hover:bg-[var(--card)] dark:hover:bg-border-subtle/30 shadow-2xs dark:shadow-none backdrop-blur-sm transition-colors text-muted hover:text-foreground cursor-pointer"
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
     >
       <motion.div

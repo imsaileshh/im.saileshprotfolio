@@ -172,19 +172,19 @@ export function HomeHero({ heroContent, specializingIn }: HomeHeroProps) {
         <div className="lg:col-span-5 flex flex-col items-center lg:items-end justify-center w-full z-10 mt-1 sm:mt-2 lg:mt-0 order-1 lg:order-2">
           <div className="relative w-full max-w-[270px] xs:max-w-[290px] sm:max-w-[310px] lg:max-w-[335px] xl:max-w-[350px] mx-auto lg:ml-auto lg:mr-0 group">
             {/* Top Badge: Floating Animation */}
-            <div className="hero-float-badge absolute top-4 -left-2 sm:top-5 sm:-left-4 z-20 inline-flex items-center gap-1.5 bg-[var(--card)]/95 backdrop-blur-md text-foreground text-xs sm:text-[12.5px] font-semibold px-3 py-1.5 rounded-lg border border-border transition-all duration-300 group-hover:border-accent/40 select-none">
+            <div className="hero-float-badge absolute top-4 -left-2 sm:top-5 sm:-left-4 z-20 inline-flex items-center gap-1.5 bg-[var(--card)]/95 backdrop-blur-md text-foreground text-xs sm:text-[12.5px] font-semibold px-3 py-1.5 rounded-lg border border-border shadow-xs dark:shadow-none transition-all duration-300 group-hover:border-accent/40 select-none">
               <span className="text-accent font-bold text-xs sm:text-sm animate-pulse">⚡</span>
               <span>UI/UX &amp; Frontend</span>
             </div>
 
             {/* Location Badge: Floating Animation */}
-            <div className="hero-float-badge-alt absolute bottom-5 -right-2 sm:bottom-7 sm:-right-4 z-20 inline-flex items-center gap-1.5 bg-[var(--card)]/95 backdrop-blur-md text-foreground text-xs sm:text-[12.5px] font-semibold px-3 py-1.5 rounded-lg border border-border transition-all duration-300 group-hover:border-accent/40 select-none">
+            <div className="hero-float-badge-alt absolute bottom-5 -right-2 sm:bottom-7 sm:-right-4 z-20 inline-flex items-center gap-1.5 bg-[var(--card)]/95 backdrop-blur-md text-foreground text-xs sm:text-[12.5px] font-semibold px-3 py-1.5 rounded-lg border border-border shadow-xs dark:shadow-none transition-all duration-300 group-hover:border-accent/40 select-none">
               <span className="text-accent text-xs sm:text-sm">📍</span>
               <span>Kerala, India</span>
             </div>
 
             {/* Double-layered Portrait Frame (matching reference recessed outer border + inner rounded portrait) */}
-            <div className="p-2.5 rounded-[22px] bg-foreground/[0.015] border border-border transition-all duration-300 ease-out group-hover:-translate-y-1 group-hover:border-accent/30">
+            <div className="p-2.5 rounded-[22px] bg-[var(--card)]/80 dark:bg-foreground/[0.015] border border-border shadow-2xs dark:shadow-none transition-all duration-300 ease-out group-hover:-translate-y-1 group-hover:border-accent/30">
               <div className="relative w-full aspect-[4/5] rounded-[16px] overflow-hidden border border-border bg-[var(--card)]">
                 <Image
                   src={imgSrc}

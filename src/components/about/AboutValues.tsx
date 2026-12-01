@@ -20,7 +20,7 @@ export function AboutValues({ data }: { data?: any[] }) {
         </h2>
       </div>
 
-      <div className="flex justify-center max-w-4xl mx-auto border border-border-subtle rounded-2xl p-8 md:p-12 bg-[var(--sidebar)]">
+      <div className="flex justify-center max-w-4xl mx-auto border border-border-subtle rounded-2xl p-8 md:p-12 bg-[var(--card)] shadow-2xs dark:shadow-none">
         <StaggerContainer className="flex flex-wrap items-center justify-center gap-4 md:gap-6">
           {values.map((val, i) => (
             <div key={i} className="flex items-center gap-4 md:gap-6">

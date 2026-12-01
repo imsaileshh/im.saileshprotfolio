@@ -142,25 +142,27 @@ export function PersonalProjectsShowcase({
       {/* ── Category Filters (Secondary, Compact, Centered) ── */}
       {showCategoryBar && displayCategories.length > 0 && projects.length > 0 && (
         <div className="mb-10 md:mb-14 border-b border-border-subtle/40 pb-5">
-          <div className="flex items-center justify-center gap-2 sm:gap-3 overflow-x-auto scrollbar-hide py-1 -mx-4 px-4 sm:mx-0 sm:px-0">
-            {displayCategories.map((category) => {
-              const isActive = activeCategory.toLowerCase() === category.toLowerCase();
+          <div className="overflow-x-auto scrollbar-hide no-scrollbar -mx-4 sm:mx-0">
+            <div className="flex items-center gap-2 sm:gap-3 w-max mx-auto py-1 px-4 sm:px-0">
+              {displayCategories.map((category) => {
+                const isActive = activeCategory.toLowerCase() === category.toLowerCase();
 
-              return (
-                <button
-                  key={category}
-                  type="button"
-                  onClick={() => setActiveCategory(category)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-mono transition-all duration-200 cursor-pointer whitespace-nowrap ${
-                    isActive
-                      ? 'bg-foreground text-[var(--bg)] font-medium shadow-xs'
-                      : 'border border-border-subtle/60 text-muted hover:text-foreground hover:bg-[var(--card)]'
-                  }`}
-                >
-                  {category}
-                </button>
-              );
-            })}
+                return (
+                  <button
+                    key={category}
+                    type="button"
+                    onClick={() => setActiveCategory(category)}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-mono transition-all duration-200 cursor-pointer whitespace-nowrap ${
+                      isActive
+                        ? 'bg-foreground text-[var(--card)] dark:text-[var(--bg)] font-medium shadow-xs'
+                        : 'border border-border-subtle bg-[var(--card)]/80 dark:bg-transparent text-muted hover:text-foreground hover:bg-[var(--card)] hover:border-foreground/20'
+                    }`}
+                  >
+                    {category}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}

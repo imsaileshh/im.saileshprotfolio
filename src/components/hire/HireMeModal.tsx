@@ -61,7 +61,7 @@ export function HireMeModal({ isOpen, onClose }: { isOpen: boolean, onClose: () 
             exit={{ opacity: 0, rotateX: 15, y: 30, scale: 0.95 }}
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
             style={{ transformOrigin: 'bottom center' }}
-            className="relative w-full max-w-4xl bg-[var(--bg)] border border-border-subtle rounded-2xl md:rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row max-h-[92dvh]"
+            className="relative w-full max-w-4xl bg-[var(--panel)] border border-border-subtle rounded-2xl md:rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row max-h-[92dvh]"
           >
             <button 
               onClick={onClose}
@@ -149,7 +149,7 @@ export function HireMeModal({ isOpen, onClose }: { isOpen: boolean, onClose: () 
 
                 <button
                   type="submit"
-                  className="group mt-0.5 inline-flex items-center justify-center gap-2 bg-foreground text-[var(--bg)] px-5 py-2.5 md:px-8 md:py-4 rounded-xl text-sm font-semibold hover:scale-[1.015] transition-transform duration-[300ms] w-full md:w-auto md:self-start"
+                  className="group mt-0.5 inline-flex items-center justify-center gap-2 bg-foreground text-[var(--card)] dark:text-[var(--bg)] px-5 py-2.5 md:px-8 md:py-4 rounded-xl text-sm font-semibold hover:scale-[1.015] transition-transform duration-[300ms] w-full md:w-auto md:self-start cursor-pointer"
                 >
                   Send Message
                   <Send size={14} className="group-hover:translate-x-[3px] group-hover:-translate-y-[3px] transition-transform duration-[240ms]" />

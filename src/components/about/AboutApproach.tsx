@@ -82,7 +82,7 @@ function ProcessNode({ item, delay }: { item: any, delay: number }) {
       transition={{ duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] }}
       className="flex flex-row md:flex-col items-center md:items-center gap-6 md:gap-4 group"
     >
-      <div className="w-[60px] h-[60px] rounded-full bg-[var(--bg)] border-2 border-border-subtle flex items-center justify-center relative shrink-0 transition-colors duration-500 group-hover:border-accent">
+      <div className="w-[60px] h-[60px] rounded-full bg-[var(--card)] border-2 border-border-subtle shadow-2xs dark:shadow-none flex items-center justify-center relative shrink-0 transition-colors duration-500 group-hover:border-accent">
         <span className="font-mono text-sm font-semibold text-muted group-hover:text-accent transition-colors duration-500">
           {item.step}
         </span>

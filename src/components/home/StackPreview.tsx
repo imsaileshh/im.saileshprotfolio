@@ -64,12 +64,13 @@ function BadgeIcon({ name, slug }: { name: string; slug?: string | null }) {
     <img
       src={entry.url}
       alt=""
-      width={19}
-      height={19}
+      width={17}
+      height={17}
       loading="lazy"
       decoding="async"
       aria-hidden="true"
-      className="w-[19px] h-[19px] object-contain shrink-0"
+      data-tech-logo={entry.filter ? 'mono' : undefined}
+      className="w-4 h-4 sm:w-[17px] sm:h-[17px] object-contain shrink-0"
       style={entry.filter ? { filter: entry.filter } : undefined}
       onError={() => setFailed(true)}
     />
@@ -83,9 +84,8 @@ function TechBadge({ name, slug }: { name: string; slug?: string | null }) {
   return (
     <span
       data-badge
-      className="inline-flex items-center gap-2.5 px-4 py-2 rounded-lg text-[14.5px] font-medium leading-none select-none cursor-default whitespace-nowrap border transition-all duration-200 hover:-translate-y-[1px]"
+      className="inline-flex items-center gap-2 h-[36px] sm:h-[38px] px-3 sm:px-3.5 rounded-lg text-[13px] sm:text-[13.5px] font-medium leading-none select-none cursor-default whitespace-nowrap border transition-all duration-200 hover:-translate-y-[1px]"
       style={{
-        height: '46px',
         // dark mode (default)
         backgroundColor: darkBg,
         borderColor: darkBorder,
@@ -187,7 +187,7 @@ export function StackPreview({ skillSections = [] }: { skillSections?: any[] }) 
             </motion.div>
 
             {/* RIGHT: Badge pills */}
-            <div className="flex flex-wrap items-center justify-start lg:justify-end gap-2.5 flex-1">
+            <div className="flex flex-wrap items-center justify-start lg:justify-end gap-2 sm:gap-2.5 flex-1">
               {item.skills.map((tech: any) => (
                 <TechBadge key={tech.name} name={tech.name} slug={tech.icon} />
               ))}

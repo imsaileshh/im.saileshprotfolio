@@ -72,10 +72,11 @@ function BadgeIcon({ name, slug }: { name: string; slug?: string | null }) {
     <img
       src={entry.url}
       alt=""
-      width={22}
-      height={22}
+      width={18}
+      height={18}
       aria-hidden="true"
-      className="w-[22px] h-[22px] object-contain shrink-0"
+      data-tech-logo={entry.filter ? 'mono' : undefined}
+      className="w-4 h-4 sm:w-[18px] sm:h-[18px] object-contain shrink-0"
       style={entry.filter ? { filter: entry.filter } : undefined}
       onError={() => setFailed(true)}
     />
@@ -92,9 +93,8 @@ function TechBadge({ name, slug }: { name: string; slug?: string | null }) {
       whileHover={{ y: -1.5 }}
       transition={{ duration: 0.18, ease: 'easeOut' }}
       data-badge
-      className="inline-flex items-center gap-2.5 px-6 py-3 rounded-lg text-[17px] font-medium leading-none select-none cursor-default whitespace-nowrap border transition-all duration-200"
+      className="inline-flex items-center gap-2 h-[38px] sm:h-[42px] px-3.5 sm:px-4 rounded-lg text-[13.5px] sm:text-[14px] font-medium leading-none select-none cursor-default whitespace-nowrap border transition-all duration-200"
       style={{
-        height: '60px',
         '--b-dbg'  : darkBg,
         '--b-dbr'  : darkBorder,
         '--b-dtx'  : darkText,
@@ -160,7 +160,7 @@ export function StackClient({ sections }: { sections: any[] }) {
             )}
 
             {/* Badge grid */}
-            <div className="flex flex-wrap gap-2.5">
+            <div className="flex flex-wrap gap-2 sm:gap-2.5">
               {activeSection.skills.map((tech: any, i: number) => (
                 <motion.div
                   key={tech.id}

@@ -105,12 +105,12 @@ export function Sidebar({
                 <Link
                   href={link.href}
                   onClick={() => handleNavigationClick(link.href)}
-                  className={`flex items-center h-[42px] rounded-xl transition-all duration-200 group relative overflow-hidden whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  className={`flex items-center h-[42px] rounded-xl transition-all duration-200 group relative overflow-hidden whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent ${
                     isCollapsed ? 'justify-center w-full px-0' : 'gap-3.5 px-4 w-full'
                   } ${
                     isActive 
-                      ? 'bg-nav-active text-foreground font-medium' 
-                      : 'text-muted hover:text-foreground hover:bg-border-subtle/10'
+                      ? 'bg-nav-active text-foreground font-medium border border-border-subtle dark:border-transparent shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-none' 
+                      : 'border border-transparent text-muted hover:text-foreground hover:bg-[var(--nav-hover)]'
                   }`}
                 >
                   {isActive && (
@@ -151,7 +151,7 @@ export function Sidebar({
               onClick={() => {
                 onOpenResume?.();
               }}
-              className={`flex items-center h-[42px] rounded-xl transition-all duration-200 group relative overflow-hidden text-muted hover:text-foreground hover:bg-border-subtle/10 w-full text-left whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+              className={`flex items-center h-[42px] rounded-xl border border-transparent transition-all duration-200 group relative overflow-hidden text-muted hover:text-foreground hover:bg-[var(--nav-hover)] w-full text-left whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent ${
                 isCollapsed ? 'justify-center px-0' : 'gap-3.5 px-4'
               }`}
             >
@@ -310,7 +310,7 @@ export function Sidebar({
     <>
       {mobile ? (
         <>
-          <div className="md:hidden fixed top-0 left-0 right-0 h-16 border-b border-border-subtle bg-[var(--bg)]/80 backdrop-blur-md z-40 px-4 flex items-center justify-between">
+          <div className="md:hidden fixed top-0 left-0 right-0 h-16 border-b border-border-subtle bg-[var(--sidebar)]/90 backdrop-blur-md z-40 px-4 flex items-center justify-between">
             <Link href="/" aria-label="Sailesh P. Home" onClick={() => handleNavigationClick('/')} className="flex items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-accent">
               <div className="relative w-8 h-8 rounded-full overflow-hidden border border-border-subtle bg-[var(--card)]">
                 <Image 

@@ -357,7 +357,7 @@ export function MobileBottomNav({}: MobileBottomNavProps) {
           }
         }}
         aria-label="Mobile Navigation"
-        className={`pointer-events-auto relative flex items-center justify-center bg-[var(--panel)]/95 border border-[var(--border)] shadow-[0_12px_32px_rgba(0,0,0,0.32),0_2px_8px_rgba(0,0,0,0.2)] backdrop-blur-[8px] select-none transition-[width,height,border-radius,padding,border-color,background-color] duration-300 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] [contain:paint_layout] transform-gpu overflow-hidden will-change-[width,height] ${
+        className={`pointer-events-auto relative flex items-center justify-center bg-[var(--card)]/95 dark:bg-[var(--panel)]/95 border border-[var(--border)] shadow-[0_10px_28px_rgba(15,23,42,0.10),0_2px_6px_rgba(15,23,42,0.06)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.32),0_2px_8px_rgba(0,0,0,0.2)] backdrop-blur-[8px] select-none transition-[width,height,border-radius,padding,border-color,background-color] duration-300 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] [contain:paint_layout] transform-gpu overflow-hidden will-change-[width,height] ${
           isExpanded
             ? 'h-[62px] w-[min(320px,calc(100vw-16px))] p-1 rounded-[30px]'
             : 'h-[44px] w-[44px] rounded-full hover:border-[var(--accent)]/50'

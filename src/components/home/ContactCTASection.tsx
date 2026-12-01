@@ -36,12 +36,12 @@ export function ContactCTASection() {
         <div className="flex items-start lg:items-center shrink-0 pt-2 lg:pt-0">
           <button
             onClick={() => window.dispatchEvent(new CustomEvent('open-hire-me'))}
-            className="group relative inline-flex items-center gap-4 pl-6 sm:pl-7 pr-2.5 py-2 rounded-full bg-[var(--card)] border border-border-subtle/90 hover:border-accent/50 text-foreground transition-all duration-300 shadow-sm hover:shadow-[0_8px_28px_rgba(45,212,191,0.16)] active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="group relative inline-flex items-center gap-4 pl-6 sm:pl-7 pr-2.5 py-2 rounded-full bg-[var(--card)] border border-border-subtle/90 hover:border-accent/50 text-foreground transition-all duration-300 shadow-sm hover:shadow-[0_8px_24px_rgba(15,148,136,0.14)] dark:hover:shadow-[0_8px_28px_rgba(45,212,191,0.16)] active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
           >
             <span className="text-[15px] font-medium tracking-tight group-hover:text-accent transition-colors duration-200">
               Get in touch
             </span>
-            <span className="w-10 h-10 rounded-full bg-accent text-[#111214] flex items-center justify-center transition-all duration-300 group-hover:scale-105 group-hover:rotate-45 shrink-0 shadow-sm">
+            <span className="w-10 h-10 rounded-full bg-accent text-[var(--accent-foreground)] flex items-center justify-center transition-all duration-300 group-hover:scale-105 group-hover:rotate-45 shrink-0 shadow-sm">
               <ArrowUpRight size={18} strokeWidth={2.5} />
             </span>
           </button>

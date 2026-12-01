@@ -98,7 +98,7 @@ function SingleExperienceItem({
         className={`absolute -left-[20px] sm:-left-[27px] md:-left-[33px] top-1.5 -translate-x-1/2 z-10 rounded-full transition-all duration-300 ${
           isCurrent
             ? 'w-3 h-3 sm:w-3.5 sm:h-3.5 border border-accent bg-accent shadow-[0_0_6px_rgba(45,212,191,0.45)]'
-            : 'w-2.5 h-2.5 sm:w-3 sm:h-3 border border-accent/50 bg-[var(--bg)] group-hover:border-accent group-hover:bg-accent/60'
+            : 'w-2.5 h-2.5 sm:w-3 sm:h-3 border border-accent/50 bg-[var(--card)] dark:bg-[var(--bg)] group-hover:border-accent group-hover:bg-accent/60'
         }`}
       >
         {/* Single subtle activation pulse on entry for Current Role */}

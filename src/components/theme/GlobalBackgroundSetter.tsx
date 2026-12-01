@@ -8,8 +8,10 @@ import { useEffect } from 'react';
 let cachedThemeConfig: Record<string, string> | null | undefined = undefined;
 
 function applyBackground(themeConfig: Record<string, string> | null | undefined, pathname: string) {
-  if (!themeConfig) {
-    // Remove any previously-applied inline style; CSS defaults take over.
+  const isLightTheme = document.documentElement.getAttribute('data-theme') === 'light';
+
+  if (!themeConfig || isLightTheme) {
+    // In light theme (or when no custom config exists), let globals.css light tokens stay consistent.
     document.documentElement.style.removeProperty('--bg');
     document.body.style.backgroundColor = '';
     return;
@@ -68,10 +70,23 @@ export function GlobalBackgroundSetter() {
   const pathname = usePathname();
 
   useEffect(() => {
+    const syncForTheme = () => {
+      if (cachedThemeConfig !== undefined) {
+        applyBackground(cachedThemeConfig, pathname);
+      }
+    };
+
+    const observer = new MutationObserver(syncForTheme);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+
     // If already cached (including null = "no custom config"), apply immediately.
     if (cachedThemeConfig !== undefined) {
       applyBackground(cachedThemeConfig, pathname);
       return () => {
+        observer.disconnect();
         document.documentElement.style.removeProperty('--bg');
         document.body.style.backgroundColor = '';
       };
@@ -97,6 +112,7 @@ export function GlobalBackgroundSetter() {
       const idleId = (window as unknown as { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback(fetchConfig, { timeout: 3000 });
       return () => {
         cancelled = true;
+        observer.disconnect();
         (window as unknown as { cancelIdleCallback: (id: number) => void }).cancelIdleCallback(idleId);
         document.documentElement.style.removeProperty('--bg');
         document.body.style.backgroundColor = '';
@@ -105,6 +121,7 @@ export function GlobalBackgroundSetter() {
       const timer = setTimeout(fetchConfig, 1500);
       return () => {
         cancelled = true;
+        observer.disconnect();
         clearTimeout(timer);
         document.documentElement.style.removeProperty('--bg');
         document.body.style.backgroundColor = '';
