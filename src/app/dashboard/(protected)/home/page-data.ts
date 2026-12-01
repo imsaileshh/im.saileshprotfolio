@@ -1,18 +1,11 @@
 import 'server-only';
 import type { DashboardPageInput } from '@/lib/dashboard/page-input';
 import { prisma } from '@/lib/database/prisma';
-import { requireAdmin } from '@/lib/dashboard/auth';
 import { WORK_WHERE_CLAUSE, PERSONAL_PROJECT_WHERE_CLAUSE } from '@/lib/constants/project-types';
 import { resolveHomepageConfig, HomepageConfig } from '@/types/homepage-cms';
-import { redirect } from 'next/navigation';
-
 
 export async function loadPage(_props: DashboardPageInput) {
-  const auth = await requireAdmin();
-  if (!auth.authorized) {
-    redirect('/dashboard/login');
-  }
-
+  // Authorization is already enforced at the API route boundary before invoking pageLoaders
   const [settings, workProjects, personalProjects, skillSections] = await Promise.all([
     prisma.siteSettings.findUnique({
       where: { id: 'singleton' },
@@ -57,7 +50,7 @@ export async function loadPage(_props: DashboardPageInput) {
     settings?.heroContent as Record<string, unknown> | null,
     settings?.aboutContent as Record<string, unknown> | null,
     defaultWorkIds,
-    defaultPersonalIds
+    defaultPersonalIds,
   );
   return { settings, workProjects, personalProjects, skillSections, initialConfig };
 }

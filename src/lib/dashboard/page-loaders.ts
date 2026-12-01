@@ -1,65 +1,39 @@
 import 'server-only';
-import { loadPage as load0 } from '@/app/dashboard/(protected)/about/page-data';
-import { loadPage as load1 } from '@/app/dashboard/(protected)/analytics/page-data';
-import { loadPage as load2 } from '@/app/dashboard/(protected)/case-studies/page-data';
-import { loadPage as load3 } from '@/app/dashboard/(protected)/case-studies/[id]/page-data';
-import { loadPage as load4 } from '@/app/dashboard/(protected)/education/page-data';
-import { loadPage as load5 } from '@/app/dashboard/(protected)/experience/page-data';
-import { loadPage as load6 } from '@/app/dashboard/(protected)/home/page-data';
-import { loadPage as load7 } from '@/app/dashboard/(protected)/journeys/page-data';
-import { loadPage as load8 } from '@/app/dashboard/(protected)/live/page-data';
-import { loadPage as load9 } from '@/app/dashboard/(protected)/messages/page-data';
-import { loadPage as load10 } from '@/app/dashboard/(protected)/messages/[id]/page-data';
-import { loadPage as load11 } from '@/app/dashboard/(protected)/page-data';
-import { loadPage as load12 } from '@/app/dashboard/(protected)/personal-projects/new/page-data';
-import { loadPage as load13 } from '@/app/dashboard/(protected)/personal-projects/page-data';
-import { loadPage as load14 } from '@/app/dashboard/(protected)/personal-projects/[id]/page-data';
-import { loadPage as load15 } from '@/app/dashboard/(protected)/projects/new/page-data';
-import { loadPage as load16 } from '@/app/dashboard/(protected)/projects/page-data';
-import { loadPage as load17 } from '@/app/dashboard/(protected)/projects/[id]/case-study/page-data';
-import { loadPage as load18 } from '@/app/dashboard/(protected)/projects/[id]/edit/page-data';
-import { loadPage as load19 } from '@/app/dashboard/(protected)/projects/[id]/page-data';
-import { loadPage as load20 } from '@/app/dashboard/(protected)/projects/[id]/success/page-data';
-import { loadPage as load21 } from '@/app/dashboard/(protected)/resume/page-data';
-import { loadPage as load22 } from '@/app/dashboard/(protected)/resume/[id]/ats/page-data';
-import { loadPage as load23 } from '@/app/dashboard/(protected)/resume/[id]/compare/page-data';
-import { loadPage as load24 } from '@/app/dashboard/(protected)/resume/[id]/edit/page-data';
-import { loadPage as load25 } from '@/app/dashboard/(protected)/resume/[id]/page-data';
-import { loadPage as load26 } from '@/app/dashboard/(protected)/resume/[id]/versions/page-data';
-import { loadPage as load27 } from '@/app/dashboard/(protected)/settings/page-data';
-import { loadPage as load28 } from '@/app/dashboard/(protected)/stack/page-data';
-import { loadPage as load29 } from '@/app/dashboard/(protected)/visitors/page-data';
-import { loadPage as load30 } from '@/app/dashboard/(protected)/visitors/[id]/page-data';
-export const pageLoaders = {
-  'about': load0,
-  'analytics': load1,
-  'case-studies': load2,
-  'case-studies-detail': load3,
-  'education': load4,
-  'experience': load5,
-  'home': load6,
-  'journeys': load7,
-  'live': load8,
-  'messages': load9,
-  'messages-detail': load10,
-  'overview': load11,
-  'personal-projects-new': load12,
-  'personal-projects': load13,
-  'personal-projects-detail': load14,
-  'projects-new': load15,
-  'projects': load16,
-  'projects-detail-case-study': load17,
-  'projects-detail-edit': load18,
-  'projects-detail-layout': load19,
-  'projects-detail-success': load20,
-  'resume': load21,
-  'resume-detail-ats': load22,
-  'resume-detail-compare': load23,
-  'resume-detail-edit': load24,
-  'resume-detail': load25,
-  'resume-detail-versions': load26,
-  'settings': load27,
-  'stack': load28,
-  'visitors': load29,
-  'visitors-detail': load30,
+import type { DashboardPageInput } from '@/lib/dashboard/page-input';
+
+type LoaderFn = (input: DashboardPageInput) => Promise<unknown>;
+
+// Lazy per-view imports so cold serverless invocations only evaluate the requested page module
+export const pageLoaders: Record<string, LoaderFn> = {
+  'about': (input) => import('@/app/dashboard/(protected)/about/page-data').then((m) => m.loadPage(input)),
+  'analytics': (input) => import('@/app/dashboard/(protected)/analytics/page-data').then((m) => m.loadPage(input)),
+  'case-studies': (input) => import('@/app/dashboard/(protected)/case-studies/page-data').then((m) => m.loadPage(input)),
+  'case-studies-detail': (input) => import('@/app/dashboard/(protected)/case-studies/[id]/page-data').then((m) => m.loadPage(input)),
+  'education': (input) => import('@/app/dashboard/(protected)/education/page-data').then((m) => m.loadPage(input)),
+  'experience': (input) => import('@/app/dashboard/(protected)/experience/page-data').then((m) => m.loadPage(input)),
+  'home': (input) => import('@/app/dashboard/(protected)/home/page-data').then((m) => m.loadPage(input)),
+  'journeys': (input) => import('@/app/dashboard/(protected)/journeys/page-data').then((m) => m.loadPage(input)),
+  'live': (input) => import('@/app/dashboard/(protected)/live/page-data').then((m) => m.loadPage(input)),
+  'messages': (input) => import('@/app/dashboard/(protected)/messages/page-data').then((m) => m.loadPage(input)),
+  'messages-detail': (input) => import('@/app/dashboard/(protected)/messages/[id]/page-data').then((m) => m.loadPage(input)),
+  'overview': () => import('@/app/dashboard/(protected)/page-data').then((m) => m.loadPage()),
+  'personal-projects-new': (input) => import('@/app/dashboard/(protected)/personal-projects/new/page-data').then((m) => m.loadPage(input)),
+  'personal-projects': (input) => import('@/app/dashboard/(protected)/personal-projects/page-data').then((m) => m.loadPage(input)),
+  'personal-projects-detail': (input) => import('@/app/dashboard/(protected)/personal-projects/[id]/page-data').then((m) => m.loadPage(input)),
+  'projects-new': (input) => import('@/app/dashboard/(protected)/projects/new/page-data').then((m) => m.loadPage(input)),
+  'projects': (input) => import('@/app/dashboard/(protected)/projects/page-data').then((m) => m.loadPage(input)),
+  'projects-detail-case-study': (input) => import('@/app/dashboard/(protected)/projects/[id]/case-study/page-data').then((m) => m.loadPage(input)),
+  'projects-detail-edit': (input) => import('@/app/dashboard/(protected)/projects/[id]/edit/page-data').then((m) => m.loadPage(input)),
+  'projects-detail-layout': (input) => import('@/app/dashboard/(protected)/projects/[id]/page-data').then((m) => m.loadPage(input)),
+  'projects-detail-success': (input) => import('@/app/dashboard/(protected)/projects/[id]/success/page-data').then((m) => m.loadPage(input)),
+  'resume': (input) => import('@/app/dashboard/(protected)/resume/page-data').then((m) => m.loadPage(input)),
+  'resume-detail-ats': (input) => import('@/app/dashboard/(protected)/resume/[id]/ats/page-data').then((m) => m.loadPage(input)),
+  'resume-detail-compare': (input) => import('@/app/dashboard/(protected)/resume/[id]/compare/page-data').then((m) => m.loadPage(input)),
+  'resume-detail-edit': (input) => import('@/app/dashboard/(protected)/resume/[id]/edit/page-data').then((m) => m.loadPage(input)),
+  'resume-detail': (input) => import('@/app/dashboard/(protected)/resume/[id]/page-data').then((m) => m.loadPage(input)),
+  'resume-detail-versions': (input) => import('@/app/dashboard/(protected)/resume/[id]/versions/page-data').then((m) => m.loadPage(input)),
+  'settings': (input) => import('@/app/dashboard/(protected)/settings/page-data').then((m) => m.loadPage(input)),
+  'stack': (input) => import('@/app/dashboard/(protected)/stack/page-data').then((m) => m.loadPage(input)),
+  'visitors': (input) => import('@/app/dashboard/(protected)/visitors/page-data').then((m) => m.loadPage(input)),
+  'visitors-detail': (input) => import('@/app/dashboard/(protected)/visitors/[id]/page-data').then((m) => m.loadPage(input)),
 };

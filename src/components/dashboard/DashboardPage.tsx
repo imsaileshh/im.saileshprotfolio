@@ -2,10 +2,12 @@
 
 import { useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { decodeDashboardData } from '@/lib/dashboard/transport';
+import { decodeDashboardData, type DashboardPayload } from '@/lib/dashboard/transport';
 import { DashboardSkeleton } from '@/components/dashboard/DashboardSkeleton';
 
-const FRESH_TTL_MS = 30_000;
+const FRESH_TTL_MS = 45_000;
+const STORAGE_PREFIX = 'sailesh_dash_v1:';
+const MAX_STORAGE_CHARS = 450_000;
 
 type CacheEntry = {
   data: unknown;
@@ -24,6 +26,64 @@ function buildPageDataUrl(view: string, id = '', search = '') {
   query.set('_view', view);
   if (id) query.set('_id', id);
   return `/api/dashboard/page-data?${query}`;
+}
+
+function readPersistedCache(cacheKey: string): CacheEntry | undefined {
+  const inMemory = pageDataCache.get(cacheKey);
+  if (inMemory) return inMemory;
+
+  if (typeof globalThis.sessionStorage === 'undefined') return undefined;
+  try {
+    const raw = globalThis.sessionStorage.getItem(`${STORAGE_PREFIX}${cacheKey}`);
+    if (!raw) return undefined;
+    const parsed = JSON.parse(raw) as { encoded?: DashboardPayload; updatedAt?: number };
+    if (
+      !parsed ||
+      typeof parsed.updatedAt !== 'number' ||
+      !parsed.encoded ||
+      !Array.isArray(parsed.encoded.dates)
+    ) {
+      return undefined;
+    }
+    const decoded = decodeDashboardData<unknown>(parsed.encoded);
+    const entry: CacheEntry = { data: decoded, updatedAt: parsed.updatedAt };
+    pageDataCache.set(cacheKey, entry);
+    return entry;
+  } catch {
+    return undefined;
+  }
+}
+
+function writePersistedCache(cacheKey: string, serializedEntry: string | null, decodedData: unknown, updatedAt: number) {
+  pageDataCache.set(cacheKey, { data: decodedData, updatedAt });
+
+  if (!serializedEntry || typeof globalThis.sessionStorage === 'undefined') return;
+  try {
+    if (serializedEntry.length <= MAX_STORAGE_CHARS) {
+      globalThis.sessionStorage.setItem(`${STORAGE_PREFIX}${cacheKey}`, serializedEntry);
+    }
+  } catch {
+    // Ignore sessionStorage quota errors
+  }
+}
+
+export function clearDashboardViewCache() {
+  pageDataCache.clear();
+  if (typeof globalThis.sessionStorage === 'undefined') return;
+  try {
+    const keysToRemove: string[] = [];
+    for (let i = 0; i < globalThis.sessionStorage.length; i += 1) {
+      const k = globalThis.sessionStorage.key(i);
+      if (k && k.startsWith(STORAGE_PREFIX)) {
+        keysToRemove.push(k);
+      }
+    }
+    for (const k of keysToRemove) {
+      globalThis.sessionStorage.removeItem(k);
+    }
+  } catch {
+    // Ignore storage access errors
+  }
 }
 
 function delay(ms: number) {
@@ -50,21 +110,28 @@ async function fetchViewData(view: string, id = '', search = ''): Promise<{ stat
           return { status: response.status };
         }
         if (!response.ok) {
-          // Retry once on transient 5xx (e.g. serverless DB cold start)
           if (attempt === 0 && response.status >= 500) {
-            await delay(450);
+            await delay(400);
             continue;
           }
           throw new Error('Unable to load this page. Please try again.');
         }
 
-        const decoded = decodeDashboardData<unknown>(await response.json());
-        pageDataCache.set(cacheKey, { data: decoded, updatedAt: Date.now() });
+        const encoded = (await response.json()) as DashboardPayload;
+        const updatedAt = Date.now();
+        let serializedEntry: string | null = null;
+        try {
+          serializedEntry = JSON.stringify({ encoded, updatedAt });
+        } catch {
+          serializedEntry = null;
+        }
+        const decoded = decodeDashboardData<unknown>(encoded);
+        writePersistedCache(cacheKey, serializedEntry, decoded, updatedAt);
         return { status: 200, data: decoded };
       } catch (err) {
         lastError = err instanceof Error ? err : new Error('Unable to load this page. Please try again.');
         if (attempt === 0) {
-          await delay(450);
+          await delay(400);
           continue;
         }
       }
@@ -80,21 +147,17 @@ async function fetchViewData(view: string, id = '', search = ''): Promise<{ stat
 }
 
 /**
- * Warm the client cache for a dashboard view on sidebar hover/focus so tab clicks render in 0ms.
+ * Warm the client cache for a dashboard view so tab clicks and route mounts render in 0ms.
  */
-export function prefetchDashboardView(view: string, id = '', search = '') {
+export async function prefetchDashboardView(view: string, id = '', search = '') {
   const cacheKey = buildCacheKey(view, id, search);
-  const cached = pageDataCache.get(cacheKey);
+  const cached = readPersistedCache(cacheKey);
   if (cached && Date.now() - cached.updatedAt < FRESH_TTL_MS) {
     return;
   }
-  void fetchViewData(view, id, search).catch(() => {
+  await fetchViewData(view, id, search).catch(() => {
     // Silent background prefetch
   });
-}
-
-export function clearDashboardViewCache() {
-  pageDataCache.clear();
 }
 
 export function DashboardPage<T extends object>({
@@ -116,7 +179,7 @@ export function DashboardPage<T extends object>({
   const key = `${cacheKey}:${revision}`;
 
   const [state, setState] = useState<{ key: string; data?: T; error?: string }>(() => {
-    const cached = pageDataCache.get(cacheKey);
+    const cached = readPersistedCache(cacheKey);
     if (cached) {
       return { key, data: cached.data as T };
     }
@@ -125,7 +188,7 @@ export function DashboardPage<T extends object>({
 
   useEffect(() => {
     const refresh = () => {
-      pageDataCache.clear();
+      clearDashboardViewCache();
       setRevision((value) => value + 1);
     };
     window.addEventListener('dashboard:refresh', refresh);
@@ -136,7 +199,7 @@ export function DashboardPage<T extends object>({
 
   useEffect(() => {
     let active = true;
-    const cached = pageDataCache.get(cacheKey);
+    const cached = readPersistedCache(cacheKey);
     const isFresh = Boolean(cached && revision === 0 && Date.now() - cached.updatedAt < FRESH_TTL_MS);
 
     if (cached) {
@@ -163,7 +226,6 @@ export function DashboardPage<T extends object>({
       })
       .catch((error: unknown) => {
         if (!active) return;
-        // If we already had stale cached data on screen, keep showing it instead of replacing with an error box
         if (cached) return;
         const message = error instanceof Error ? error.message : 'Unable to load this page. Please try again.';
         setState({ key, error: message });
@@ -177,7 +239,7 @@ export function DashboardPage<T extends object>({
   const activeData =
     state.key === key
       ? state.data
-      : (pageDataCache.get(cacheKey)?.data as T | undefined);
+      : (readPersistedCache(cacheKey)?.data as T | undefined);
 
   if (state.key === key && state.error) {
     return (

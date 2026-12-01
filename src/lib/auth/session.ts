@@ -4,6 +4,34 @@ import crypto from 'crypto';
 
 const SESSION_COOKIE_NAME = 'sailesh_portfolio_session';
 const SESSION_EXPIRY_DAYS = 30;
+const SESSION_CACHE_TTL_MS = 20_000;
+
+type VerifiedSessionResult = {
+  session: {
+    id: string;
+    token: string;
+    userId: string;
+    expiresAt: Date;
+    createdAt: Date;
+  };
+  user: {
+    id: string;
+    name: string | null;
+    email: string;
+    role: string;
+  };
+};
+
+// Short-lived in-memory cache on warm serverless instances to eliminate a blocking
+// cross-region DB round-trip before every single dashboard page-data / action call.
+const globalSessionCache = globalThis as unknown as {
+  __verifiedSessionCache?: Map<string, { value: VerifiedSessionResult; cachedAt: number }>;
+};
+const verifiedSessionCache =
+  (globalSessionCache.__verifiedSessionCache ??= new Map<
+    string,
+    { value: VerifiedSessionResult; cachedAt: number }
+  >());
 
 export async function createSession(userId: string) {
   const token = crypto.randomBytes(32).toString('hex');
@@ -36,6 +64,15 @@ export async function verifySession(authHeaderToken?: string) {
 
   if (!token) return null;
 
+  const now = Date.now();
+  const cached = verifiedSessionCache.get(token);
+  if (cached) {
+    if (now - cached.cachedAt < SESSION_CACHE_TTL_MS && cached.value.session.expiresAt.getTime() > now) {
+      return cached.value;
+    }
+    verifiedSessionCache.delete(token);
+  }
+
   const session = await prisma.session.findUnique({
     where: { token },
     select: {
@@ -55,14 +92,18 @@ export async function verifySession(authHeaderToken?: string) {
     },
   });
 
-  if (!session || session.expiresAt < new Date()) {
+  if (!session || session.expiresAt.getTime() <= now) {
+    verifiedSessionCache.delete(token);
     return null;
   }
 
-  // Extend session if it's halfway to expiry
-  // We'll skip rolling sessions for simplicity unless needed
+  const verified: VerifiedSessionResult = { session, user: session.user };
+  if (verifiedSessionCache.size > 200) {
+    verifiedSessionCache.clear();
+  }
+  verifiedSessionCache.set(token, { value: verified, cachedAt: now });
 
-  return { session, user: session.user };
+  return verified;
 }
 
 export async function destroySession() {
@@ -70,6 +111,7 @@ export async function destroySession() {
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
 
   if (token) {
+    verifiedSessionCache.delete(token);
     await prisma.session.delete({
       where: { token },
     }).catch(() => {}); // ignore error if already deleted

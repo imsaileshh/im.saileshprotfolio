@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, useCallback, useMemo, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
+import { clearDashboardViewCache } from '@/components/dashboard/DashboardPage';
 
 export interface DashboardUser {
   id: string;
@@ -114,6 +115,7 @@ export function DashboardAuthProvider({ children }: { children: ReactNode }) {
     try {
       sessionStorage.removeItem(CACHE_KEY);
     } catch {}
+    clearDashboardViewCache();
     setUser(null);
     setIsAuthenticated(false);
     try {

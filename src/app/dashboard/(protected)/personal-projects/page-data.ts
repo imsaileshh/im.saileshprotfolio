@@ -1,9 +1,15 @@
 import 'server-only';
-import type { DashboardPageInput } from '@/lib/dashboard/page-input';
 import { prisma } from '@/lib/database/prisma';
 import { PERSONAL_PROJECT_WHERE_CLAUSE } from '@/lib/constants/project-types';
-import { getPersonalProjectsCategoriesConfig } from '@/app/dashboard/(protected)/settings/works-category-actions';
 
+const DEFAULT_PERSONAL_CATEGORIES = [
+  'All',
+  'Case Studies',
+  'Web Development',
+  'Tools',
+  'Experiments',
+  'UI/UX',
+];
 
 export async function loadPage({
   searchParams,
@@ -13,8 +19,8 @@ export async function loadPage({
   const resolvedParams = (await searchParams) ?? {};
   const saved = resolvedParams.saved;
 
-  const [projects, categoriesConfig] = await Promise.all([
-    // Fetch only Personal Projects & Open Source (completely separate from Works)
+  // Single parallel wave: 2 queries total instead of sequential nested category scans
+  const [projects, settings] = await Promise.all([
     prisma.project.findMany({
       where: {
         ...PERSONAL_PROJECT_WHERE_CLAUSE,
@@ -23,11 +29,31 @@ export async function loadPage({
       include: { images: { orderBy: { order: 'asc' } } },
       orderBy: { createdAt: 'desc' },
     }),
-    getPersonalProjectsCategoriesConfig().catch(() => ({
-      showCategoryBar: true,
-      categories: ['All', 'Case Studies', 'Web Development', 'Tools', 'Experiments', 'UI/UX'],
-    })),
+    prisma.siteSettings.findUnique({
+      where: { id: 'singleton' },
+      select: { homepageConfig: true },
+    }).catch(() => null),
   ]);
+
+  const hpConfig = (settings?.homepageConfig as Record<string, unknown>) || {};
+  const personalPage = (hpConfig.personalProjectsPage as Record<string, unknown>) || {};
+  const assignedCategories = Array.from(
+    new Set(projects.map((p) => p.category?.trim()).filter((c): c is string => Boolean(c))),
+  );
+
+  const rawCategories =
+    Array.isArray(personalPage.categories) && personalPage.categories.length > 0
+      ? (personalPage.categories as string[])
+      : assignedCategories.length > 0
+      ? assignedCategories
+      : DEFAULT_PERSONAL_CATEGORIES;
+
+  const normalized = Array.from(new Set(rawCategories.map((c) => c.trim()).filter(Boolean)));
+  const withoutAll = normalized.filter((c) => c.toLowerCase() !== 'all');
+  const categoriesConfig = {
+    showCategoryBar: personalPage.showCategoryBar !== false,
+    categories: ['All', ...withoutAll],
+  };
 
   const total = projects.length;
   const published = projects.filter((p) => p.published).length;

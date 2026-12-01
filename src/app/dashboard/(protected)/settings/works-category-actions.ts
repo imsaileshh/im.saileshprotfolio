@@ -17,26 +17,24 @@ function slugify(text: string): string {
  * Get current worksPage config from siteSettings
  */
 export async function getWorksCategoriesConfig() {
-  const settings = await prisma.siteSettings.findUnique({
-    where: { id: 'singleton' },
-    select: { homepageConfig: true },
-  });
+  const [settings, taxonomies, projectCategories] = await Promise.all([
+    prisma.siteSettings.findUnique({
+      where: { id: 'singleton' },
+      select: { homepageConfig: true },
+    }),
+    prisma.projectTaxonomy.findMany({
+      where: { type: 'category' },
+      orderBy: { name: 'asc' },
+    }).catch(() => []),
+    prisma.project.findMany({
+      where: { category: { not: null } },
+      select: { category: true },
+      distinct: ['category'],
+    }),
+  ]);
 
   const hpConfig = (settings?.homepageConfig as Record<string, unknown>) || {};
   const worksPage = (hpConfig.worksPage as Record<string, unknown>) || {};
-
-  // Fetch from ProjectTaxonomy as well
-  const taxonomies = await prisma.projectTaxonomy.findMany({
-    where: { type: 'category' },
-    orderBy: { name: 'asc' },
-  }).catch(() => []);
-
-  // Fetch unique categories currently assigned to projects
-  const projectCategories = await prisma.project.findMany({
-    where: { category: { not: null } },
-    select: { category: true },
-    distinct: ['category'],
-  });
 
   const assignedCategories = projectCategories
     .map((p) => p.category?.trim())
@@ -370,26 +368,26 @@ const DEFAULT_PERSONAL_CATEGORIES = [
  * Get current personalProjectsPage config from siteSettings
  */
 export async function getPersonalProjectsCategoriesConfig() {
-  const settings = await prisma.siteSettings.findUnique({
-    where: { id: 'singleton' },
-    select: { homepageConfig: true },
-  });
+  const [settings, personalProjects] = await Promise.all([
+    prisma.siteSettings.findUnique({
+      where: { id: 'singleton' },
+      select: { homepageConfig: true },
+    }),
+    prisma.project.findMany({
+      where: {
+        projectType: {
+          equals: 'Personal Project',
+          mode: 'insensitive',
+        },
+        category: { not: null },
+      },
+      select: { category: true },
+      distinct: ['category'],
+    }),
+  ]);
 
   const hpConfig = (settings?.homepageConfig as Record<string, unknown>) || {};
   const personalPage = (hpConfig.personalProjectsPage as Record<string, unknown>) || {};
-
-  // Fetch unique categories currently assigned to personal projects
-  const personalProjects = await prisma.project.findMany({
-    where: {
-      projectType: {
-        equals: 'Personal Project',
-        mode: 'insensitive',
-      },
-      category: { not: null },
-    },
-    select: { category: true },
-    distinct: ['category'],
-  });
 
   const assignedCategories = personalProjects
     .map((p) => p.category?.trim())
