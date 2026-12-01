@@ -1,15 +1,8 @@
 'use client';
 
-import { useState } from 'react';
 import { FolderGit2 } from 'lucide-react';
-import dynamic from 'next/dynamic';
-import { ProjectShowcaseItem, ShowcaseProjectItem } from '@/components/projects/ProjectShowcaseItem';
-import { MobileProjectCarousel } from '@/components/projects/MobileProjectCarousel';
+import { ProjectCardGrid, ShowcaseProjectItem } from '@/components/projects/ProjectShowcaseItem';
 import { HomeSectionHeader } from '@/components/home/HomeSectionHeader';
-
-const LivePreviewModal = dynamic(
-  () => import('@/components/works/LivePreviewModal').then((m) => m.LivePreviewModal)
-);
 
 export type ProjectCardItem = ShowcaseProjectItem;
 
@@ -24,9 +17,7 @@ export function ProjectsSection({
   projects,
   heading = 'Works',
 }: ProjectsSectionProps) {
-  const [livePreviewItem, setLivePreviewItem] = useState<{ title: string; liveUrl?: string | null } | null>(null);
-
-  // Show up to 3 featured/published projects
+  // Show up to 3 featured/published projects in the 3-column row
   const displayProjects = projects.slice(0, 3);
 
   if (!displayProjects || displayProjects.length === 0) return null;
@@ -45,38 +36,8 @@ export function ProjectsSection({
           isPersonal={false}
         />
 
-        {/* ── Desktop Editorial Project Rows (Alternating Layout) ── */}
-        <div className="hidden md:block space-y-20 md:space-y-28 lg:space-y-36">
-          {displayProjects.map((project, idx) => (
-            <ProjectShowcaseItem
-              key={project.id || idx}
-              project={project}
-              index={idx}
-              projectType="work"
-              onLivePreview={(p) => setLivePreviewItem(p)}
-            />
-          ))}
-        </div>
-
-        {/* ── Mobile Touch Swipe Carousel + Pagination Dots (<768px) ── */}
-        <div className="block md:hidden w-full">
-          <MobileProjectCarousel
-            projects={displayProjects}
-            projectType="work"
-            onLivePreview={(p) => setLivePreviewItem(p)}
-          />
-        </div>
+        <ProjectCardGrid projects={displayProjects} projectType="work" />
       </div>
-
-      {/* ── Browser Live Preview Modal ── */}
-      {livePreviewItem && livePreviewItem.liveUrl && (
-        <LivePreviewModal
-          open={Boolean(livePreviewItem)}
-          url={livePreviewItem.liveUrl}
-          title={livePreviewItem.title}
-          onClose={() => setLivePreviewItem(null)}
-        />
-      )}
     </section>
   );
 }

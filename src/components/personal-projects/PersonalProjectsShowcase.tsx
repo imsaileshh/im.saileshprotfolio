@@ -1,10 +1,8 @@
 'use client';
 
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo } from 'react';
 import { Terminal, FolderGit2 } from 'lucide-react';
-import { ProjectShowcaseItem } from '@/components/projects/ProjectShowcaseItem';
-import { MobileProjectCarousel } from '@/components/projects/MobileProjectCarousel';
-import { LivePreviewModal } from '@/components/works/LivePreviewModal';
+import { ProjectCardGrid } from '@/components/projects/ProjectShowcaseItem';
 
 export interface PersonalProjectItem {
   id: string;
@@ -43,18 +41,6 @@ export function PersonalProjectsShowcase({
   categories: propCategories,
   showCategoryBar = true,
 }: PersonalProjectsShowcaseProps) {
-  const [previewItem, setPreviewItem] = useState<{ title: string; url: string } | null>(null);
-
-  const openLivePreview = useCallback((project: { title: string; liveUrl?: string | null }) => {
-    if (project.liveUrl) {
-      setPreviewItem({ title: project.title, url: project.liveUrl });
-    }
-  }, []);
-
-  const closeLivePreview = useCallback(() => {
-    setPreviewItem(null);
-  }, []);
-
   // Normalize categories list with 'All' first
   const displayCategories = useMemo(() => {
     const list = propCategories && propCategories.length > 0 ? propCategories : DEFAULT_CATEGORIES;
@@ -72,7 +58,7 @@ export function PersonalProjectsShowcase({
       return projects;
     }
 
-    const filtered = projects.filter((project) => {
+    return projects.filter((project) => {
       const cat = (project.category || '').toLowerCase();
       const title = (project.title || '').toLowerCase();
       const tech = (project.technologies || []).map((t) => t.toLowerCase());
@@ -136,94 +122,58 @@ export function PersonalProjectsShowcase({
 
       return false;
     });
-
-    return filtered;
   }, [projects, activeCategory]);
 
   return (
-    <>
-      <div className="w-full">
-        {/* ── Page Header: Icon + Title + Centered Subtitle ── */}
-        <div className="text-center max-w-[760px] mx-auto mb-9 md:mb-11">
-          <div className="flex items-center justify-center gap-2.5 sm:gap-3 mb-3.5">
-            <Terminal className="w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 text-accent shrink-0" />
-            <h1 className="text-3xl sm:text-4xl md:text-[44px] font-display font-semibold tracking-tight text-foreground leading-tight">
-              Personal Projects
-            </h1>
-          </div>
-          <p className="text-muted text-base sm:text-lg leading-relaxed font-normal">
-            Independent projects, experiments and digital products created to explore design, development and interaction.
-          </p>
+    <div className="w-full">
+      {/* ── Page Header: Icon + Title + Centered Subtitle ── */}
+      <div className="text-center max-w-[760px] mx-auto mb-9 md:mb-11">
+        <div className="flex items-center justify-center gap-2.5 sm:gap-3 mb-3.5">
+          <Terminal className="w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 text-accent shrink-0" />
+          <h1 className="text-3xl sm:text-4xl md:text-[44px] font-display font-semibold tracking-tight text-foreground leading-tight">
+            Personal Projects
+          </h1>
         </div>
-
-        {/* ── Category Filters (Secondary, Compact, Centered) ── */}
-        {showCategoryBar && displayCategories.length > 0 && projects.length > 0 && (
-          <div className="mb-12 md:mb-16 border-b border-border-subtle/40 pb-5">
-            <div className="flex items-center justify-center gap-2 sm:gap-3 overflow-x-auto scrollbar-hide py-1 -mx-4 px-4 sm:mx-0 sm:px-0">
-              {displayCategories.map((category) => {
-                const isActive = activeCategory.toLowerCase() === category.toLowerCase();
-
-                return (
-                  <button
-                    key={category}
-                    type="button"
-                    onClick={() => setActiveCategory(category)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-mono transition-all duration-200 cursor-pointer whitespace-nowrap ${
-                      isActive
-                        ? 'bg-foreground text-[var(--bg)] font-medium shadow-xs'
-                        : 'border border-border-subtle/60 text-muted hover:text-foreground hover:bg-[var(--card)]'
-                    }`}
-                  >
-                    {category}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* ── Editorial Project Rows: Desktop Alternating / Mobile Swipe Carousel ── */}
-        {filteredProjects.length > 0 ? (
-          <>
-            {/* Desktop / Tablet: Alternating editorial rows (>=768px) */}
-            <div className="hidden md:block space-y-20 md:space-y-28 lg:space-y-36">
-              {filteredProjects.map((project, idx) => (
-                <ProjectShowcaseItem
-                  key={project.id || idx}
-                  project={project}
-                  index={idx}
-                  projectType="personal"
-                  onLivePreview={openLivePreview}
-                />
-              ))}
-            </div>
-
-            {/* Mobile (<768px): Touch swipe carousel + pagination dots */}
-            <div className="block md:hidden w-full">
-              <MobileProjectCarousel
-                projects={filteredProjects}
-                projectType="personal"
-                onLivePreview={openLivePreview}
-              />
-            </div>
-          </>
-        ) : (
-          <div className="rounded-2xl border border-dashed border-border-subtle bg-[var(--card)] p-12 text-center">
-            <FolderGit2 size={28} className="mx-auto text-accent mb-3" />
-            <p className="text-sm text-muted">No personal projects in this category yet.</p>
-          </div>
-        )}
+        <p className="text-muted text-base sm:text-lg leading-relaxed font-normal">
+          Independent projects, experiments and digital products created to explore design, development and interaction.
+        </p>
       </div>
 
-      {/* ── Browser Live Preview Modal ── */}
-      {previewItem && previewItem.url && (
-        <LivePreviewModal
-          open={Boolean(previewItem)}
-          url={previewItem.url}
-          title={previewItem.title}
-          onClose={closeLivePreview}
-        />
+      {/* ── Category Filters (Secondary, Compact, Centered) ── */}
+      {showCategoryBar && displayCategories.length > 0 && projects.length > 0 && (
+        <div className="mb-10 md:mb-14 border-b border-border-subtle/40 pb-5">
+          <div className="flex items-center justify-center gap-2 sm:gap-3 overflow-x-auto scrollbar-hide py-1 -mx-4 px-4 sm:mx-0 sm:px-0">
+            {displayCategories.map((category) => {
+              const isActive = activeCategory.toLowerCase() === category.toLowerCase();
+
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  onClick={() => setActiveCategory(category)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-mono transition-all duration-200 cursor-pointer whitespace-nowrap ${
+                    isActive
+                      ? 'bg-foreground text-[var(--bg)] font-medium shadow-xs'
+                      : 'border border-border-subtle/60 text-muted hover:text-foreground hover:bg-[var(--card)]'
+                  }`}
+                >
+                  {category}
+                </button>
+              );
+            })}
+          </div>
+        </div>
       )}
-    </>
+
+      {/* ── 3-Column Bordered Project Card Grid ── */}
+      {filteredProjects.length > 0 ? (
+        <ProjectCardGrid projects={filteredProjects} projectType="personal" />
+      ) : (
+        <div className="rounded-2xl border border-dashed border-border-subtle bg-[var(--card)] p-12 text-center">
+          <FolderGit2 size={28} className="mx-auto text-accent mb-3" />
+          <p className="text-sm text-muted">No personal projects in this category yet.</p>
+        </div>
+      )}
+    </div>
   );
 }
