@@ -40,6 +40,8 @@ import { getDashboardOverview, resolveDashboardDateRange, type DashboardRangeKey
 import { createResumeFromText, addResumeVersion, compareResumeVersions, restoreResumeVersion, analyzeAndStoreResume } from '@/lib/resume/store';
 import { parseResumeSections, structuredDataFromSections, persistResumeUpload } from '@/lib/resume/processing';
 
+export const maxDuration = 30;
+
 function notFound(msg = 'Not found') {
   return NextResponse.json({ error: msg }, { status: 404 });
 }

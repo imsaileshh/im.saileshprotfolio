@@ -17,7 +17,7 @@ type CountComparison = {
   percentChange: number | null;
 };
 
-type TrendPoint = {
+export type TrendPoint = {
   date: string;
   visitors: number;
   pageViews: number;
@@ -103,31 +103,63 @@ function createTrendBuckets(from: Date, to: Date) {
   return buckets;
 }
 
+/**
+ * Lightweight 1-query helper for the Dashboard Overview home screen,
+ * which renders only the 7-day trend bars alongside the dedicated cards.
+ */
+export async function getDashboardOverviewTrends(range: DashboardDateRange): Promise<{ trends: TrendPoint[] }> {
+  const events = await prisma.analyticsEvent.findMany({
+    where: { timestamp: { gte: range.from, lte: range.to } },
+    select: { visitorId: true, eventType: true, timestamp: true },
+    orderBy: { timestamp: 'asc' },
+  });
+
+  const trendBuckets = createTrendBuckets(range.from, range.to);
+  const visitorsPerDay = new Map<string, Set<string>>();
+
+  for (const event of events) {
+    const key = dateKey(event.timestamp);
+    const bucket = trendBuckets.get(key);
+    if (!bucket) continue;
+
+    if (event.eventType === 'page_view') bucket.pageViews += 1;
+    if (event.eventType === 'resume_download') bucket.cvDownloads += 1;
+    if (conversionEventTypes.includes(event.eventType as (typeof conversionEventTypes)[number])) {
+      bucket.conversions += 1;
+    }
+
+    let daySet = visitorsPerDay.get(key);
+    if (!daySet) {
+      daySet = new Set<string>();
+      visitorsPerDay.set(key, daySet);
+    }
+    daySet.add(event.visitorId);
+  }
+
+  for (const [key, daySet] of visitorsPerDay.entries()) {
+    const bucket = trendBuckets.get(key);
+    if (bucket) bucket.visitors = daySet.size;
+  }
+
+  return { trends: Array.from(trendBuckets.values()) };
+}
+
 export async function getDashboardOverview(range: DashboardDateRange) {
   const currentWindow = { gte: range.from, lte: range.to };
   const previousWindow = { gte: range.previousFrom, lte: range.previousTo };
-
-  const settings = await prisma.siteSettings.findUnique({ where: { id: 'singleton' } });
-  const activeCutoff = new Date(Date.now() - (settings?.sessionTimeoutMinutes ?? DEFAULT_SESSION_TIMEOUT_MINUTES) * 60 * 1000);
+  const upperActiveCutoff = new Date(Date.now() - 60 * 60 * 1000);
 
   const [
-    currentUniqueVisitors,
+    settings,
+    events,
     previousUniqueVisitors,
-    currentPageViews,
-    previousPageViews,
+    previousEventGroups,
     currentSessions,
     previousSessions,
     newVisitors,
-    currentCvDownloads,
-    previousCvDownloads,
     contactMessages,
     previousContactMessages,
-    hireClicks,
-    previousHireClicks,
-    projectViews,
-    previousProjectViews,
-    activeSessions,
-    events,
+    recentActiveSessions,
     topPages,
     topProjects,
     topReferrers,
@@ -136,32 +168,35 @@ export async function getDashboardOverview(range: DashboardDateRange) {
     recentNotifications,
     recentActivity,
   ] = await Promise.all([
-    prisma.analyticsEvent.groupBy({
-      by: ['visitorId'],
+    prisma.siteSettings.findUnique({
+      where: { id: 'singleton' },
+      select: { sessionTimeoutMinutes: true },
+    }),
+    prisma.analyticsEvent.findMany({
       where: { timestamp: currentWindow },
+      select: { visitorId: true, eventType: true, timestamp: true },
+      orderBy: { timestamp: 'asc' },
     }),
     prisma.analyticsEvent.groupBy({
       by: ['visitorId'],
       where: { timestamp: previousWindow },
     }),
-    prisma.analyticsEvent.count({ where: { eventType: 'page_view', timestamp: currentWindow } }),
-    prisma.analyticsEvent.count({ where: { eventType: 'page_view', timestamp: previousWindow } }),
+    prisma.analyticsEvent.groupBy({
+      by: ['eventType'],
+      where: {
+        timestamp: previousWindow,
+        eventType: { in: ['page_view', 'resume_download', 'hire_click', 'project_view'] },
+      },
+      _count: { _all: true },
+    }),
     prisma.visitorSession.count({ where: { startedAt: currentWindow } }),
     prisma.visitorSession.count({ where: { startedAt: previousWindow } }),
     prisma.visitor.count({ where: { firstSeen: currentWindow } }),
-    prisma.analyticsEvent.count({ where: { eventType: 'resume_download', timestamp: currentWindow } }),
-    prisma.analyticsEvent.count({ where: { eventType: 'resume_download', timestamp: previousWindow } }),
     prisma.contactMessage.count({ where: { createdAt: currentWindow } }),
     prisma.contactMessage.count({ where: { createdAt: previousWindow } }),
-    prisma.analyticsEvent.count({ where: { eventType: 'hire_click', timestamp: currentWindow } }),
-    prisma.analyticsEvent.count({ where: { eventType: 'hire_click', timestamp: previousWindow } }),
-    prisma.analyticsEvent.count({ where: { eventType: 'project_view', timestamp: currentWindow } }),
-    prisma.analyticsEvent.count({ where: { eventType: 'project_view', timestamp: previousWindow } }),
-    prisma.visitorSession.count({ where: { lastSeenAt: { gte: activeCutoff } } }),
-    prisma.analyticsEvent.findMany({
-      where: { timestamp: currentWindow },
-      select: { eventType: true, timestamp: true },
-      orderBy: { timestamp: 'asc' },
+    prisma.visitorSession.findMany({
+      where: { lastSeenAt: { gte: upperActiveCutoff } },
+      select: { lastSeenAt: true },
     }),
     prisma.analyticsEvent.groupBy({
       by: ['pagePath'],
@@ -208,10 +243,36 @@ export async function getDashboardOverview(range: DashboardDateRange) {
     }),
   ]);
 
+  const activeCutoff = new Date(
+    Date.now() - (settings?.sessionTimeoutMinutes ?? DEFAULT_SESSION_TIMEOUT_MINUTES) * 60 * 1000,
+  );
+  const activeSessions = recentActiveSessions.filter((s) => s.lastSeenAt >= activeCutoff).length;
+
+  const prevCountsMap = new Map<string, number>();
+  for (const group of previousEventGroups) {
+    prevCountsMap.set(group.eventType, group._count._all);
+  }
+  const previousPageViews = prevCountsMap.get('page_view') ?? 0;
+  const previousCvDownloads = prevCountsMap.get('resume_download') ?? 0;
+  const previousHireClicks = prevCountsMap.get('hire_click') ?? 0;
+  const previousProjectViews = prevCountsMap.get('project_view') ?? 0;
+
   const trendBuckets = createTrendBuckets(range.from, range.to);
-  const visitorDays = new Set<string>();
+  const visitorsPerDay = new Map<string, Set<string>>();
+  const uniqueVisitorSet = new Set<string>();
+
+  let currentPageViews = 0;
+  let currentCvDownloads = 0;
+  let hireClicks = 0;
+  let projectViews = 0;
 
   for (const event of events) {
+    uniqueVisitorSet.add(event.visitorId);
+    if (event.eventType === 'page_view') currentPageViews += 1;
+    if (event.eventType === 'resume_download') currentCvDownloads += 1;
+    if (event.eventType === 'hire_click') hireClicks += 1;
+    if (event.eventType === 'project_view') projectViews += 1;
+
     const key = dateKey(event.timestamp);
     const bucket = trendBuckets.get(key);
     if (!bucket) continue;
@@ -221,15 +282,21 @@ export async function getDashboardOverview(range: DashboardDateRange) {
     if (conversionEventTypes.includes(event.eventType as (typeof conversionEventTypes)[number])) {
       bucket.conversions += 1;
     }
-    visitorDays.add(key);
+
+    let daySet = visitorsPerDay.get(key);
+    if (!daySet) {
+      daySet = new Set<string>();
+      visitorsPerDay.set(key, daySet);
+    }
+    daySet.add(event.visitorId);
   }
 
-  for (const key of visitorDays) {
+  for (const [key, daySet] of visitorsPerDay.entries()) {
     const bucket = trendBuckets.get(key);
-    if (bucket) bucket.visitors += 1;
+    if (bucket) bucket.visitors = daySet.size;
   }
 
-  const uniqueVisitors = currentUniqueVisitors.length;
+  const uniqueVisitors = uniqueVisitorSet.size;
   const returningVisitors = Math.max(0, uniqueVisitors - newVisitors);
   const conversions = currentCvDownloads + contactMessages + hireClicks;
 

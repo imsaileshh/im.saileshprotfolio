@@ -18,6 +18,27 @@ import {
   Layers
 } from 'lucide-react';
 import { useDashboardAuth } from '@/components/dashboard/DashboardAuthProvider';
+import { prefetchDashboardView } from '@/components/dashboard/DashboardPage';
+
+const HREF_TO_VIEW: Record<string, string> = {
+  '/dashboard': 'overview',
+  '/dashboard/analytics': 'analytics',
+  '/dashboard/messages': 'messages',
+  '/dashboard/home': 'home',
+  '/dashboard/projects': 'projects',
+  '/dashboard/personal-projects': 'personal-projects',
+  '/dashboard/experience': 'experience',
+  '/dashboard/education': 'education',
+  '/dashboard/about': 'about',
+  '/dashboard/stack': 'stack',
+  '/dashboard/resume': 'resume',
+  '/dashboard/settings': 'settings',
+};
+
+export function prefetchDashboardHref(href: string) {
+  const view = HREF_TO_VIEW[href.split('?')[0]];
+  if (view) prefetchDashboardView(view);
+}
 
 export const navigationGroups = [
   {
@@ -98,6 +119,8 @@ export function Sidebar({ user }: SidebarProps) {
                       <Link
                         href={item.href}
                         prefetch={true}
+                        onMouseEnter={() => prefetchDashboardHref(item.href)}
+                        onFocus={() => prefetchDashboardHref(item.href)}
                         className={classNames(
                           isActive
                             ? 'bg-white/10 text-white font-semibold'
@@ -126,6 +149,8 @@ export function Sidebar({ user }: SidebarProps) {
           <Link
             href="/dashboard/settings"
             prefetch={true}
+            onMouseEnter={() => prefetchDashboardHref('/dashboard/settings')}
+            onFocus={() => prefetchDashboardHref('/dashboard/settings')}
             className={classNames(
               pathname.startsWith('/dashboard/settings')
                 ? 'bg-white/10 text-white font-semibold'

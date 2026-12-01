@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { LogOut, Menu } from 'lucide-react';
-import { navigationGroups } from './Sidebar';
+import { navigationGroups, prefetchDashboardHref } from './Sidebar';
 import { useDashboardAuth } from './DashboardAuthProvider';
 
 export function DashboardMobileNav() {
@@ -35,6 +35,8 @@ export function DashboardMobileNav() {
                 key={item.href}
                 href={item.href}
                 prefetch={true}
+                onTouchStart={() => prefetchDashboardHref(item.href)}
+                onMouseEnter={() => prefetchDashboardHref(item.href)}
                 className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm ${
                   active ? 'bg-white/10 text-white' : 'text-zinc-400 hover:bg-white/5 hover:text-white'
                 }`}

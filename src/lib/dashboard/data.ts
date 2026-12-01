@@ -74,7 +74,7 @@ export async function getDashboardMessages(query: {
       : {}),
   };
 
-  const [total, messages, counts] = await Promise.all([
+  const [total, messages, statusGroups] = await Promise.all([
     prisma.contactMessage.count({ where }),
     prisma.contactMessage.findMany({
       where,
@@ -82,15 +82,23 @@ export async function getDashboardMessages(query: {
       skip: offset(query.page, query.limit),
       take: query.limit,
     }),
-    Promise.all(
-      contactStatuses.map(async (status) => ({
-        status,
-        count: await prisma.contactMessage.count({ where: { status } }),
-      })),
-    ),
+    prisma.contactMessage.groupBy({
+      by: ['status'],
+      _count: { _all: true },
+    }),
   ]);
 
-  const statusCounts = Object.fromEntries(counts.map((item) => [item.status, item.count])) as Record<(typeof contactStatuses)[number], number>;
+  const statusCounts: Record<(typeof contactStatuses)[number], number> = {
+    New: 0,
+    Read: 0,
+    Replied: 0,
+    Archived: 0,
+  };
+  let grandTotal = 0;
+  for (const group of statusGroups) {
+    statusCounts[group.status] = group._count._all;
+    grandTotal += group._count._all;
+  }
 
   return {
     messages,
@@ -101,7 +109,7 @@ export async function getDashboardMessages(query: {
       pageCount: Math.max(1, Math.ceil(total / query.limit)),
     },
     counts: {
-      total: await prisma.contactMessage.count(),
+      total: grandTotal,
       ...statusCounts,
     },
   };
@@ -164,8 +172,10 @@ export async function getDashboardVisitors(query: {
       : {}),
   };
 
-  const [total, uniqueVisitors, newVisitors, visitors, totalSessions] = await Promise.all([
-    prisma.visitor.count({ where }),
+  const hasWhereFilters = Object.keys(where).length > 0;
+
+  const [filteredTotal, uniqueVisitors, newVisitors, visitors, totalSessions] = await Promise.all([
+    hasWhereFilters ? prisma.visitor.count({ where }) : Promise.resolve(-1),
     prisma.visitor.count(),
     prisma.visitor.count({ where: firstSeen ? { firstSeen } : {} }),
     prisma.visitor.findMany({
@@ -196,26 +206,63 @@ export async function getDashboardVisitors(query: {
             os: true,
           },
         },
-        events: {
-          select: {
-            eventType: true,
-          },
-        },
       },
     }),
     prisma.visitorSession.count(),
   ]);
 
+  const total = hasWhereFilters ? filteredTotal : uniqueVisitors;
+  const visitorIds = visitors.map((v) => v.id);
+
+  // Batch event counts by (visitorId, eventType) in 1 query instead of loading unbounded historical event rows
+  const eventGroups = visitorIds.length
+    ? await prisma.analyticsEvent.groupBy({
+        by: ['visitorId', 'eventType'],
+        where: { visitorId: { in: visitorIds } },
+        _count: { _all: true },
+      })
+    : [];
+
+  const visitorEventStats = new Map<
+    string,
+    { pages: number; interactions: number; conversions: number; resumeViewed: boolean; resumeDownloaded: boolean }
+  >();
+
+  for (const group of eventGroups) {
+    const stat = visitorEventStats.get(group.visitorId) ?? {
+      pages: 0,
+      interactions: 0,
+      conversions: 0,
+      resumeViewed: false,
+      resumeDownloaded: false,
+    };
+    const count = group._count._all;
+    if (group.eventType === 'page_view') {
+      stat.pages += count;
+    } else {
+      stat.interactions += count;
+    }
+    if (conversionEventTypes.includes(group.eventType as (typeof conversionEventTypes)[number])) {
+      stat.conversions += count;
+    }
+    if (group.eventType === 'resume_view' && count > 0) {
+      stat.resumeViewed = true;
+    }
+    if (group.eventType === 'resume_download' && count > 0) {
+      stat.resumeDownloaded = true;
+    }
+    visitorEventStats.set(group.visitorId, stat);
+  }
+
   const rows = visitors.map((visitor) => {
     const latestSession = visitor.visitorSessions[0];
     const sessions = visitor._count.visitorSessions;
-    const pages = visitor.events.filter((e) => e.eventType === 'page_view').length;
-    const interactions = visitor.events.filter((e) => e.eventType !== 'page_view').length;
-    const conversions = visitor.events.filter((e) =>
-      conversionEventTypes.includes(e.eventType as (typeof conversionEventTypes)[number])
-    ).length;
-    const resumeViewed = visitor.events.some((e) => e.eventType === 'resume_view');
-    const resumeDownloaded = visitor.events.some((e) => e.eventType === 'resume_download');
+    const stat = visitorEventStats.get(visitor.id);
+    const pages = stat?.pages ?? 0;
+    const interactions = stat?.interactions ?? 0;
+    const conversions = stat?.conversions ?? 0;
+    const resumeViewed = stat?.resumeViewed ?? false;
+    const resumeDownloaded = stat?.resumeDownloaded ?? false;
 
     // STRICT PRIVACY: Visitor name is ONLY set from explicit referralName / utm_profile. Never inferred.
     const visitorName = latestSession?.referralName || visitor.referralName || 'Anonymous';
@@ -375,11 +422,17 @@ export async function getDashboardAnalytics(rangeKey: DashboardRangeKey = 'last7
 
 export async function getVisitorAnalytics(rangeKey: DashboardRangeKey = 'last7', from?: Date, to?: Date) {
   const range = parseDateRange({ range: rangeKey, from, to });
-  const sessions = await prisma.visitorSession.findMany({
-    where: { startedAt: { gte: range.from, lte: range.to } },
-    select: { visitorId: true, startedAt: true },
-    orderBy: { startedAt: 'asc' },
-  });
+  const [sessions, firstSeenVisitors] = await Promise.all([
+    prisma.visitorSession.findMany({
+      where: { startedAt: { gte: range.from, lte: range.to } },
+      select: { visitorId: true, startedAt: true },
+      orderBy: { startedAt: 'asc' },
+    }),
+    prisma.visitor.findMany({
+      where: { firstSeen: { gte: range.from, lte: range.to } },
+      select: { id: true, firstSeen: true },
+    }),
+  ]);
 
   const buckets = new Map<string, { date: string; visitors: Set<string>; sessions: number; newVisitors: number; returningVisitors: number }>();
   for (const session of sessions) {
@@ -389,11 +442,6 @@ export async function getVisitorAnalytics(rangeKey: DashboardRangeKey = 'last7',
     bucket.sessions += 1;
     buckets.set(key, bucket);
   }
-
-  const firstSeenVisitors = await prisma.visitor.findMany({
-    where: { firstSeen: { gte: range.from, lte: range.to } },
-    select: { id: true, firstSeen: true },
-  });
 
   for (const visitor of firstSeenVisitors) {
     const key = visitor.firstSeen.toISOString().slice(0, 10);
@@ -421,11 +469,12 @@ export async function getPageAnalytics(query: {
   to?: Date;
 }) {
   const range = parseDateRange({ range: query.range, from: query.from, to: query.to });
+  const window = { gte: range.from, lte: range.to };
   const rows = await prisma.analyticsEvent.groupBy({
     by: ['pagePath'],
     where: {
       eventType: 'page_view',
-      timestamp: { gte: range.from, lte: range.to },
+      timestamp: window,
       ...(query.search ? { pagePath: { contains: query.search, mode: 'insensitive' as const } } : {}),
     },
     _count: { _all: true },
@@ -434,19 +483,42 @@ export async function getPageAnalytics(query: {
     take: query.limit,
   });
 
-  const pages = await Promise.all(
-    rows.map(async (row) => {
-      const [uniqueVisitors, entries, exits] = await Promise.all([
+  const pagePaths = rows.map((r) => r.pagePath);
+  const [visitorPagePairs, entryGroups, exitGroups] = pagePaths.length
+    ? await Promise.all([
         prisma.analyticsEvent.groupBy({
-          by: ['visitorId'],
-          where: { pagePath: row.pagePath, eventType: 'page_view', timestamp: { gte: range.from, lte: range.to } },
+          by: ['pagePath', 'visitorId'],
+          where: { pagePath: { in: pagePaths }, eventType: 'page_view', timestamp: window },
         }),
-        prisma.visitorSession.count({ where: { entryPage: row.pagePath, startedAt: { gte: range.from, lte: range.to } } }),
-        prisma.visitorSession.count({ where: { exitPage: row.pagePath, startedAt: { gte: range.from, lte: range.to } } }),
-      ]);
-      return { route: row.pagePath, pageViews: row._count._all, uniqueVisitors: uniqueVisitors.length, entries, exits };
-    }),
+        prisma.visitorSession.groupBy({
+          by: ['entryPage'],
+          where: { entryPage: { in: pagePaths }, startedAt: window },
+          _count: { _all: true },
+        }),
+        prisma.visitorSession.groupBy({
+          by: ['exitPage'],
+          where: { exitPage: { in: pagePaths }, startedAt: window },
+          _count: { _all: true },
+        }),
+      ])
+    : [[], [], []];
+
+  const uniqueByPath = new Map<string, number>();
+  for (const pair of visitorPagePairs) {
+    uniqueByPath.set(pair.pagePath, (uniqueByPath.get(pair.pagePath) ?? 0) + 1);
+  }
+  const entryByPath = new Map<string, number>(entryGroups.map((g) => [g.entryPage, g._count._all]));
+  const exitByPath = new Map<string, number>(
+    exitGroups.filter((g): g is typeof g & { exitPage: string } => g.exitPage !== null).map((g) => [g.exitPage, g._count._all]),
   );
+
+  const pages = rows.map((row) => ({
+    route: row.pagePath,
+    pageViews: row._count._all,
+    uniqueVisitors: uniqueByPath.get(row.pagePath) ?? 0,
+    entries: entryByPath.get(row.pagePath) ?? 0,
+    exits: exitByPath.get(row.pagePath) ?? 0,
+  }));
 
   return { pages, range };
 }
@@ -463,46 +535,72 @@ export async function getDeviceAnalytics(rangeKey: DashboardRangeKey = 'last7', 
 
 export async function getReferrerAnalytics(rangeKey: DashboardRangeKey = 'last7', from?: Date, to?: Date) {
   const range = parseDateRange({ range: rangeKey, from, to });
-  const rows = await prisma.visitorSession.groupBy({
-    by: ['referrer'],
-    where: { startedAt: { gte: range.from, lte: range.to } },
-    _count: { _all: true },
-    orderBy: { _count: { referrer: 'desc' } },
-  });
+  const window = { gte: range.from, lte: range.to };
 
-  return Promise.all(
-    rows.map(async (row) => {
-      const sessions = await prisma.visitorSession.findMany({
-        where: { referrer: row.referrer, startedAt: { gte: range.from, lte: range.to } },
-        select: { id: true },
-      });
-      const sessionIds = sessions.map((session) => session.id);
-      const conversions = sessionIds.length
-        ? await prisma.analyticsEvent.count({
-            where: { sessionId: { in: sessionIds }, eventType: { in: [...conversionEventTypes] } },
-          })
-        : 0;
-
-      return {
-        referrer: row.referrer ?? 'Direct',
-        sessions: row._count._all,
-        conversions,
-        conversionRate: row._count._all === 0 ? 0 : (conversions / row._count._all) * 100,
-      };
+  // Batch into 2 queries instead of 1 + 2*N N+1 queries per referrer
+  const [rows, conversionEvents] = await Promise.all([
+    prisma.visitorSession.groupBy({
+      by: ['referrer'],
+      where: { startedAt: window },
+      _count: { _all: true },
+      orderBy: { _count: { referrer: 'desc' } },
     }),
-  );
+    prisma.analyticsEvent.findMany({
+      where: {
+        timestamp: window,
+        eventType: { in: [...conversionEventTypes] },
+        sessionId: { not: null },
+        session: { startedAt: window },
+      },
+      select: {
+        session: {
+          select: { referrer: true },
+        },
+      },
+    }),
+  ]);
+
+  const conversionsByReferrer = new Map<string, number>();
+  for (const event of conversionEvents) {
+    const key = event.session?.referrer ?? '__NULL__';
+    conversionsByReferrer.set(key, (conversionsByReferrer.get(key) ?? 0) + 1);
+  }
+
+  return rows.map((row) => {
+    const key = row.referrer ?? '__NULL__';
+    const conversions = conversionsByReferrer.get(key) ?? 0;
+    return {
+      referrer: row.referrer ?? 'Direct',
+      sessions: row._count._all,
+      conversions,
+      conversionRate: row._count._all === 0 ? 0 : (conversions / row._count._all) * 100,
+    };
+  });
 }
 
 export async function getConversionAnalytics(rangeKey: DashboardRangeKey = 'last7', from?: Date, to?: Date) {
   const range = parseDateRange({ range: rangeKey, from, to });
-  const [visitors, projectViews, projectInteractions, hireClicks, cvDownloads, contactSubmissions] = await Promise.all([
-    prisma.analyticsEvent.groupBy({ by: ['visitorId'], where: { timestamp: { gte: range.from, lte: range.to } } }),
-    prisma.analyticsEvent.count({ where: { eventType: 'project_view', timestamp: { gte: range.from, lte: range.to } } }),
-    prisma.analyticsEvent.count({ where: { eventType: { in: [...projectInteractionEventTypes] }, timestamp: { gte: range.from, lte: range.to } } }),
-    prisma.analyticsEvent.count({ where: { eventType: 'hire_click', timestamp: { gte: range.from, lte: range.to } } }),
-    prisma.analyticsEvent.count({ where: { eventType: 'resume_download', timestamp: { gte: range.from, lte: range.to } } }),
-    prisma.analyticsEvent.count({ where: { eventType: 'contact_submit', timestamp: { gte: range.from, lte: range.to } } }),
+  const window = { gte: range.from, lte: range.to };
+  const [visitors, eventGroups] = await Promise.all([
+    prisma.analyticsEvent.groupBy({ by: ['visitorId'], where: { timestamp: window } }),
+    prisma.analyticsEvent.groupBy({
+      by: ['eventType'],
+      where: {
+        timestamp: window,
+        eventType: {
+          in: ['project_view', ...projectInteractionEventTypes, ...conversionEventTypes],
+        },
+      },
+      _count: { _all: true },
+    }),
   ]);
+
+  const countMap = new Map<string, number>(eventGroups.map((g) => [g.eventType, g._count._all]));
+  const projectViews = countMap.get('project_view') ?? 0;
+  const projectInteractions = projectInteractionEventTypes.reduce((sum, t) => sum + (countMap.get(t) ?? 0), 0);
+  const hireClicks = countMap.get('hire_click') ?? 0;
+  const cvDownloads = countMap.get('resume_download') ?? 0;
+  const contactSubmissions = countMap.get('contact_submit') ?? 0;
 
   const steps = [
     { label: 'Visitors', count: visitors.length },
@@ -524,31 +622,44 @@ export async function getConversionAnalytics(rangeKey: DashboardRangeKey = 'last
 
 export async function getScrollDepthAnalytics(rangeKey: DashboardRangeKey = 'last7', from?: Date, to?: Date) {
   const range = parseDateRange({ range: rangeKey, from, to });
-  const sessions = await prisma.analyticsEvent.groupBy({
-    by: ['sessionId'],
-    where: { timestamp: { gte: range.from, lte: range.to }, sessionId: { not: null } },
-  });
-  const totalSessions = sessions.length;
-
-  return Promise.all(
-    [25, 50, 75, 90, 100].map(async (milestone) => {
-      const reached = await prisma.analyticsEvent.groupBy({
-        by: ['sessionId'],
-        where: {
-          eventType: 'scroll_depth',
-          timestamp: { gte: range.from, lte: range.to },
-          metadata: { path: ['scrollDepth'], gte: milestone },
-          sessionId: { not: null },
-        },
-      });
-
-      return {
-        milestone,
-        sessions: reached.length,
-        percentage: totalSessions === 0 ? 0 : (reached.length / totalSessions) * 100,
-      };
+  const window = { gte: range.from, lte: range.to };
+  const [sessions, scrollEvents] = await Promise.all([
+    prisma.analyticsEvent.groupBy({
+      by: ['sessionId'],
+      where: { timestamp: window, sessionId: { not: null } },
     }),
-  );
+    prisma.analyticsEvent.findMany({
+      where: {
+        eventType: 'scroll_depth',
+        timestamp: window,
+        sessionId: { not: null },
+      },
+      select: { sessionId: true, metadata: true },
+    }),
+  ]);
+
+  const totalSessions = sessions.length;
+  const maxDepthBySession = new Map<string, number>();
+  for (const event of scrollEvents) {
+    if (!event.sessionId) continue;
+    const meta = event.metadata as Record<string, unknown> | null;
+    const depth = typeof meta?.scrollDepth === 'number' ? meta.scrollDepth : Number(meta?.scrollDepth ?? 0);
+    if (!Number.isFinite(depth)) continue;
+    const prev = maxDepthBySession.get(event.sessionId) ?? 0;
+    if (depth > prev) maxDepthBySession.set(event.sessionId, depth);
+  }
+
+  return [25, 50, 75, 90, 100].map((milestone) => {
+    let reachedCount = 0;
+    for (const maxDepth of maxDepthBySession.values()) {
+      if (maxDepth >= milestone) reachedCount += 1;
+    }
+    return {
+      milestone,
+      sessions: reachedCount,
+      percentage: totalSessions === 0 ? 0 : (reachedCount / totalSessions) * 100,
+    };
+  });
 }
 
 export async function getJourneys(query: {

@@ -5,6 +5,98 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { decodeDashboardData } from '@/lib/dashboard/transport';
 import { DashboardSkeleton } from '@/components/dashboard/DashboardSkeleton';
 
+const FRESH_TTL_MS = 30_000;
+
+type CacheEntry = {
+  data: unknown;
+  updatedAt: number;
+};
+
+const pageDataCache = new Map<string, CacheEntry>();
+const inflightRequests = new Map<string, Promise<{ status: number; data?: unknown }>>();
+
+function buildCacheKey(view: string, id = '', search = '') {
+  return `${view}:${id}:${search}`;
+}
+
+function buildPageDataUrl(view: string, id = '', search = '') {
+  const query = new URLSearchParams(search);
+  query.set('_view', view);
+  if (id) query.set('_id', id);
+  return `/api/dashboard/page-data?${query}`;
+}
+
+function delay(ms: number) {
+  if (typeof globalThis.setTimeout !== 'function') return Promise.resolve();
+  return new Promise<void>((resolve) => {
+    globalThis.setTimeout(resolve, ms);
+  });
+}
+
+async function fetchViewData(view: string, id = '', search = ''): Promise<{ status: number; data?: unknown }> {
+  const cacheKey = buildCacheKey(view, id, search);
+  const existing = inflightRequests.get(cacheKey);
+  if (existing) return existing;
+
+  const url = buildPageDataUrl(view, id, search);
+
+  const requestPromise = (async () => {
+    let lastError: Error | null = null;
+
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        const response = await fetch(url, { cache: 'no-store' });
+        if (response.status === 401 || response.status === 404) {
+          return { status: response.status };
+        }
+        if (!response.ok) {
+          // Retry once on transient 5xx (e.g. serverless DB cold start)
+          if (attempt === 0 && response.status >= 500) {
+            await delay(450);
+            continue;
+          }
+          throw new Error('Unable to load this page. Please try again.');
+        }
+
+        const decoded = decodeDashboardData<unknown>(await response.json());
+        pageDataCache.set(cacheKey, { data: decoded, updatedAt: Date.now() });
+        return { status: 200, data: decoded };
+      } catch (err) {
+        lastError = err instanceof Error ? err : new Error('Unable to load this page. Please try again.');
+        if (attempt === 0) {
+          await delay(450);
+          continue;
+        }
+      }
+    }
+
+    throw lastError ?? new Error('Unable to load this page. Please try again.');
+  })().finally(() => {
+    inflightRequests.delete(cacheKey);
+  });
+
+  inflightRequests.set(cacheKey, requestPromise);
+  return requestPromise;
+}
+
+/**
+ * Warm the client cache for a dashboard view on sidebar hover/focus so tab clicks render in 0ms.
+ */
+export function prefetchDashboardView(view: string, id = '', search = '') {
+  const cacheKey = buildCacheKey(view, id, search);
+  const cached = pageDataCache.get(cacheKey);
+  if (cached && Date.now() - cached.updatedAt < FRESH_TTL_MS) {
+    return;
+  }
+  void fetchViewData(view, id, search).catch(() => {
+    // Silent background prefetch
+  });
+}
+
+export function clearDashboardViewCache() {
+  pageDataCache.clear();
+}
+
 export function DashboardPage<T extends object>({
   view,
   component: View,
@@ -18,11 +110,24 @@ export function DashboardPage<T extends object>({
   const search = useSearchParams().toString();
   const router = useRouter();
   const [revision, setRevision] = useState(0);
-  const key = `${view}:${params.id ?? ''}:${search}:${revision}`;
-  const [state, setState] = useState<{ key: string; data?: T; error?: string }>({ key: '' });
+
+  const paramId = params.id ?? '';
+  const cacheKey = buildCacheKey(view, paramId, search);
+  const key = `${cacheKey}:${revision}`;
+
+  const [state, setState] = useState<{ key: string; data?: T; error?: string }>(() => {
+    const cached = pageDataCache.get(cacheKey);
+    if (cached) {
+      return { key, data: cached.data as T };
+    }
+    return { key: '' };
+  });
 
   useEffect(() => {
-    const refresh = () => setRevision(value => value + 1);
+    const refresh = () => {
+      pageDataCache.clear();
+      setRevision((value) => value + 1);
+    };
     window.addEventListener('dashboard:refresh', refresh);
     return () => {
       window.removeEventListener('dashboard:refresh', refresh);
@@ -30,36 +135,51 @@ export function DashboardPage<T extends object>({
   }, []);
 
   useEffect(() => {
-    const controller = new AbortController();
-    const query = new URLSearchParams(search);
-    query.set('_view', view);
-    if (params.id) query.set('_id', params.id);
+    let active = true;
+    const cached = pageDataCache.get(cacheKey);
+    const isFresh = Boolean(cached && revision === 0 && Date.now() - cached.updatedAt < FRESH_TTL_MS);
 
-    fetch(`/api/dashboard/page-data?${query}`, { cache: 'no-store', signal: controller.signal })
-      .then(async response => {
-        if (response.status === 401) {
+    if (cached) {
+      setState({ key, data: cached.data as T });
+      if (isFresh) {
+        return () => {
+          active = false;
+        };
+      }
+    }
+
+    fetchViewData(view, paramId, search)
+      .then((result) => {
+        if (!active) return;
+        if (result.status === 401) {
           router.replace('/dashboard/login');
           return;
         }
-        if (!response.ok) {
-          throw new Error(
-            response.status === 404
-              ? 'This item could not be found.'
-              : 'Unable to load this page. Please try again.'
-          );
+        if (result.status === 404) {
+          setState({ key, error: 'This item could not be found.' });
+          return;
         }
-        const data = decodeDashboardData<T>(await response.json());
-        if (!controller.signal.aborted) setState({ key, data });
+        setState({ key, data: result.data as T });
       })
-      .catch(error => {
-        if (!controller.signal.aborted) setState({ key, error: error.message });
+      .catch((error: unknown) => {
+        if (!active) return;
+        // If we already had stale cached data on screen, keep showing it instead of replacing with an error box
+        if (cached) return;
+        const message = error instanceof Error ? error.message : 'Unable to load this page. Please try again.';
+        setState({ key, error: message });
       });
 
-    return () => controller.abort();
-  }, [key, view, params.id, search, router]);
+    return () => {
+      active = false;
+    };
+  }, [key, cacheKey, view, paramId, search, revision, router]);
 
-  if (state.key !== key) return <DashboardSkeleton />;
-  if (state.error) {
+  const activeData =
+    state.key === key
+      ? state.data
+      : (pageDataCache.get(cacheKey)?.data as T | undefined);
+
+  if (state.key === key && state.error) {
     return (
       <div
         role="alert"
@@ -67,14 +187,18 @@ export function DashboardPage<T extends object>({
       >
         <p className="text-sm text-red-200">{state.error}</p>
         <button
-          className="rounded-lg bg-[#4F8CFF] px-4 py-2 text-sm font-medium text-white hover:bg-[#3b72e0] transition-colors"
-          onClick={() => setRevision(value => value + 1)}
+          className="rounded-lg bg-[#4F8CFF] px-4 py-2 text-sm font-medium text-white hover:bg-[#3b72e0] transition-colors cursor-pointer"
+          onClick={() => {
+            pageDataCache.delete(cacheKey);
+            setRevision((value) => value + 1);
+          }}
         >
           Retry
         </button>
       </div>
     );
   }
-  if (!state.data) return <DashboardSkeleton />;
-  return <View {...state.data}>{children}</View>;
+
+  if (!activeData) return <DashboardSkeleton />;
+  return <View {...activeData}>{children}</View>;
 }

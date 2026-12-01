@@ -1,12 +1,12 @@
 import 'server-only';
-import { getDashboardOverview, resolveDashboardDateRange } from '@/lib/dashboard/overview';
+import { getDashboardOverviewTrends, resolveDashboardDateRange } from '@/lib/dashboard/overview';
 import { prisma } from '@/lib/database/prisma';
 import { getDashboardVisitors, getReferrerAnalytics, getResumeAnalytics, getVisitorAnalytics } from '@/lib/dashboard/data';
 
 export async function loadPage() {
   const dateRange = resolveDashboardDateRange('last7');
 
-  // Parallelize all independent queries simultaneously
+  // Parallelize compact, batched queries so cold/pooled connections resolve in a single fast wave
   const [
     overview,
     visitorTrend,
@@ -17,7 +17,7 @@ export async function loadPage() {
     unreadMessages,
     recentProjects,
   ] = await Promise.all([
-    getDashboardOverview(dateRange),
+    getDashboardOverviewTrends(dateRange),
     getVisitorAnalytics('last7'),
     getReferrerAnalytics('last7'),
     getDashboardVisitors({ page: 1, limit: 5, from: dateRange.from, to: dateRange.to, sort: 'lastSeenDesc' }),
@@ -30,6 +30,7 @@ export async function loadPage() {
       where: { isRead: false },
       orderBy: { createdAt: 'desc' },
       take: 5,
+      select: { id: true, name: true, email: true, subject: true, createdAt: true },
     }),
     prisma.project.findMany({
       orderBy: { updatedAt: 'desc' },

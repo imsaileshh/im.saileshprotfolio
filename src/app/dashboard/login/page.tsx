@@ -1,14 +1,19 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Lock } from 'lucide-react';
+import { prefetchDashboardView } from '@/components/dashboard/DashboardPage';
 
 export default function DashboardLoginPage() {
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+
+  useEffect(() => {
+    router.prefetch('/dashboard');
+  }, [router]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -23,8 +28,9 @@ export default function DashboardLoginPage() {
       });
 
       if (res.ok) {
-        router.push('/dashboard');
-        router.refresh();
+        prefetchDashboardView('overview');
+        router.replace('/dashboard');
+        return;
       } else {
         const data = await res.json();
         setError(data.error || 'Invalid credentials');

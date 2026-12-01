@@ -327,17 +327,14 @@ export async function getDashboardProjects(query: ProjectQuery) {
   const projectFields = getProjectFieldSet();
   const where = whereForQuery(query, projectFields);
   const taxonomyDelegate = getProjectTaxonomyDelegate();
-  const caseStudyWhere: Prisma.ProjectWhereInput = { caseStudy: { isNot: null } };
+  const supportsTags = hasProjectField(projectFields, 'tags');
 
+  // Collapse 13 separate count + metadata queries into 4 compact parallel queries
   const [
     total,
     projects,
-    stats,
-    categoryRows,
-    technologyRows,
-    tagRows,
+    allProjectMeta,
     taxonomies,
-    years,
   ] = await Promise.all([
     prisma.project.count({ where }),
     prisma.project.findMany({
@@ -347,40 +344,64 @@ export async function getDashboardProjects(query: ProjectQuery) {
       skip: offset(query.page, query.limit),
       take: query.limit,
     }),
-    Promise.all([
-      prisma.project.count(),
-      prisma.project.count({ where: { published: true, archived: false } }),
-      prisma.project.count({ where: { published: false, archived: false } }),
-      prisma.project.count({ where: caseStudyWhere }),
-      prisma.project.count({ where: { featured: true } }),
-      prisma.project.count({ where: { archived: true } }),
-    ]),
-    prisma.project.findMany({ where: { category: { not: null } }, select: { category: true } }),
-    prisma.project.findMany({ select: { technologies: true } }),
-    hasProjectField(projectFields, 'tags') ? prisma.project.findMany({ select: { tags: true } }) : Promise.resolve([]),
+    prisma.project.findMany({
+      select: {
+        published: true,
+        archived: true,
+        featured: true,
+        category: true,
+        technologies: true,
+        ...(supportsTags ? { tags: true } : {}),
+        year: true,
+        caseStudy: { select: { id: true } },
+      },
+    }),
     taxonomyDelegate ? taxonomyDelegate.findMany({ orderBy: [{ type: 'asc' }, { name: 'asc' }] }) : Promise.resolve([]),
-    prisma.project.findMany({ where: { year: { not: null } }, select: { year: true }, distinct: ['year'], orderBy: { year: 'desc' } }),
   ]);
+
+  let publishedCount = 0;
+  let draftsCount = 0;
+  let caseStudiesCount = 0;
+  let featuredCount = 0;
+  let archivedCount = 0;
+  const rawCategories: string[] = [];
+  const rawTechnologies: string[] = [];
+  const rawTags: string[] = [];
+  const rawYears: string[] = [];
+
+  for (const item of allProjectMeta as Array<Record<string, any>>) {
+    if (item.archived) archivedCount += 1;
+    else if (item.published) publishedCount += 1;
+    else draftsCount += 1;
+
+    if (item.caseStudy?.id) caseStudiesCount += 1;
+    if (item.featured) featuredCount += 1;
+    if (item.category) rawCategories.push(item.category);
+    if (Array.isArray(item.technologies)) rawTechnologies.push(...item.technologies);
+    if (Array.isArray(item.tags)) rawTags.push(...item.tags);
+    if (item.year) rawYears.push(item.year);
+  }
 
   const taxonomyCategories = taxonomies.filter((item) => item.type === 'category').map((item) => item.name);
   const taxonomyTechnologies = taxonomies.filter((item) => item.type === 'technology').map((item) => item.name);
   const taxonomyTags = taxonomies.filter((item) => item.type === 'tag').map((item) => item.name);
+  const sortedYears = Array.from(new Set(rawYears.map((v) => v.trim()).filter(Boolean))).sort((a, b) => b.localeCompare(a));
 
   return {
     projects: projects.map((project) => normalizeProjectForDashboard(project)),
     stats: {
-      total: stats[0],
-      published: stats[1],
-      drafts: stats[2],
-      caseStudies: stats[3],
-      featured: stats[4],
-      archived: stats[5],
+      total: allProjectMeta.length,
+      published: publishedCount,
+      drafts: draftsCount,
+      caseStudies: caseStudiesCount,
+      featured: featuredCount,
+      archived: archivedCount,
     },
     filters: {
-      categories: normalizedUnique([...taxonomyCategories, ...categoryRows.map((item) => item.category ?? '')]),
-      technologies: normalizedUnique([...taxonomyTechnologies, ...technologyRows.flatMap((item) => item.technologies)]),
-      tags: normalizedUnique([...taxonomyTags, ...tagRows.flatMap((item) => item.tags)]),
-      years: normalizedUnique(years.map((item) => item.year ?? '')),
+      categories: normalizedUnique([...taxonomyCategories, ...rawCategories]),
+      technologies: normalizedUnique([...taxonomyTechnologies, ...rawTechnologies]),
+      tags: normalizedUnique([...taxonomyTags, ...rawTags]),
+      years: sortedYears,
     },
     taxonomies,
     pagination: {
