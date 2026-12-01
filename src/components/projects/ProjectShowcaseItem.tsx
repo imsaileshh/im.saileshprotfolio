@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { ArrowUpRight } from 'lucide-react';
 import { ProjectCover } from '@/components/projects/ProjectCover';
 
 export interface ShowcaseProjectItem {
@@ -75,10 +76,20 @@ export function ProjectShowcaseItem({
           </p>
         )}
 
-        {/* Bottom-Aligned Category Pill */}
-        <div className="mt-auto pt-1 flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center px-3 py-1 rounded-full border border-[var(--grid-border)] bg-foreground/[0.03] text-[12px] font-normal text-[var(--text-secondary)] leading-none">
+        {/* Bottom-Aligned Category Pill + View Action Button */}
+        <div className="mt-auto pt-1 flex items-center justify-between gap-2">
+          <span className="inline-flex items-center px-2.5 py-1 rounded-full border border-[var(--grid-border)] bg-foreground/[0.03] text-[11.5px] font-normal text-[var(--text-secondary)] leading-none truncate max-w-[52%]">
             {displayCategory}
+          </span>
+
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-[var(--grid-border)] bg-foreground/[0.02] text-[11.5px] font-medium text-foreground/85 leading-none whitespace-nowrap shrink-0 transition-all duration-200 group-hover:border-accent/40 group-hover:bg-accent/[0.08] group-hover:text-accent">
+            <span>{project.hasCaseStudy ? 'View Case Study' : 'View Project'}</span>
+            <ArrowUpRight
+              size={13}
+              strokeWidth={2}
+              className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 shrink-0"
+              aria-hidden="true"
+            />
           </span>
         </div>
       </Link>
